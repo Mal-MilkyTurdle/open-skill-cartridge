@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Open Skill Cartridge 0.2 packaged manifest",
+  "$defs": {
+    "text": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "strings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/text"
+      }
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "part": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,127}$"
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,47}$"
+    },
+    "reflex": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/part"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^reflex/[a-zA-Z0-9_][a-zA-Z0-9_.-]*\\.(bmind|safetensors)$"
+        },
+        "base_model_id": {
+          "$ref": "#/$defs/text"
+        },
+        "base_revision": {
+          "$ref": "#/$defs/text"
+        },
+        "output_contract": {
+          "enum": [
+            "any",
+            "script_block",
+            "json_array",
+            "json_object",
+            "boxed_math",
+            "freeform"
+          ]
+        },
+        "format": {
+          "enum": [
+            "bmind_158",
+            "safetensors"
+          ]
+        },
+        "rank": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        },
+        "gain_mode": {
+          "$ref": "#/$defs/text"
+        },
+        "default_lora_scale": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 536870912
+        },
+        "sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "gate_summary": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "base_model_id",
+        "base_revision",
+        "default_lora_scale",
+        "format",
+        "gain_mode",
+        "name",
+        "output_contract",
+        "path",
+        "rank",
+        "sha256",
+        "size_bytes"
+      ],
+      "patternProperties": {
+        "^x_[a-zA-Z0-9_.-]+$": {}
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "format": {
+            "const": "bmind_158"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "path": {
+            "pattern": "\\.bmind$"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "path": {
+            "pattern": "\\.safetensors$"
+          }
+        }
+      }
+    }
+  },
+  "type": "object",
+  "properties": {
+    "spec_version": {
+      "const": "0.2"
+    },
+    "publisher": {
+      "$ref": "#/$defs/slug",
+      "not": {
+        "const": "legacy"
+      }
+    },
+    "name": {
+      "$ref": "#/$defs/slug"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,8})(\\.(0|[1-9][0-9]{0,8})){2}$"
+    },
+    "sdk_target": {
+      "$ref": "#/$defs/text"
+    },
+    "domain": {
+      "$ref": "#/$defs/part"
+    },
+    "license": {
+      "$ref": "#/$defs/text"
+    },
+    "mode": {
+      "enum": [
+        "cards_only",
+        "cards_plus_reflex"
+      ]
+    },
+    "needs_reflex": {
+      "type": "boolean"
+    },
+    "cards_path": {
+      "const": "cards/api_cards.jsonl"
+    },
+    "cards_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000
+    },
+    "cards_sha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "reflex_entries": {
+      "type": "array",
+      "maxItems": 252,
+      "items": {
+        "$ref": "#/$defs/reflex"
+      }
+    },
+    "capabilities": {
+      "$ref": "#/$defs/strings"
+    },
+    "router_prototypes": {
+      "$ref": "#/$defs/strings"
+    },
+    "created_at": {
+      "$ref": "#/$defs/text"
+    }
+  },
+  "required": [
+    "cards_count",
+    "cards_path",
+    "cards_sha256",
+    "domain",
+    "license",
+    "mode",
+    "name",
+    "needs_reflex",
+    "publisher",
+    "reflex_entries",
+    "sdk_target",
+    "spec_version",
+    "version"
+  ],
+  "patternProperties": {
+    "^x_[a-zA-Z0-9_.-]+$": {}
+  },
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "mode": {
+        "const": "cards_only"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "needs_reflex": {
+        "const": false
+      },
+      "reflex_entries": {
+        "maxItems": 0
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "needs_reflex": {
+        "const": true
+      },
+      "reflex_entries": {
+        "minItems": 1
+      }
+    }
+  }
+}

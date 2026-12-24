@@ -1,0 +1,15 @@
+{
+  "capabilities": [
+    "api_reference"
+  ],
+  "domain": "my_sdk",
+  "license": "Apache-2.0",
+  "name": "my-sdk",
+  "publisher": "example",
+  "router_prototypes": [
+    "Use MySDK 1.0 APIs accurately."
+  ],
+  "sdk_target": "MySDK 1.0",
+  "spec_version": "0.2",
+  "version": "1.0.0"
+}

@@ -1,0 +1,9 @@
+{
+  "purpose": "Signature test only. This empty catalog is not an installable feed.",
+  "input_utf8": "{\"format\":\"osc-index-1\",\"packages\":[],\"publisher\":\"example\",\"sequence\":1}\n",
+  "domain_hex": "4f53432d434154414c4f472d763100",
+  "public_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA7iILEvcAcv7ka35uqRdvcc09wNfuD/Ke5LDZZxQLZwc=\n-----END PUBLIC KEY-----\n",
+  "public_raw_hex": "ee220b12f70072fee46b7e6ea9176f71cd3dc0d7ee0ff29ee4b0d967140b6707",
+  "signature_hex": "33d4d029019ce6282037744b5524aabb8fdd2361d3ff85c528b3260c313d5ec38c7bec885c0dc3e674590cb3d85dc5f53c0324320f1bb542d092f82e59b24609",
+  "fingerprint": "2a8358626789216257f54532635dae6fd5de6100d5b6101c46ff7f6cd11ce2fe"
+}

@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "osc-skillpm"
+version = "0.2.1"
+description = "Open Skill Cartridge (OSC v0.2) — pip-like package manager, symbol-aware memory card compiler, runtime SDK, and active software probers for local and sovereign AI"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [
+    { name = "Malcolm & Open Skill Cartridge Contributors" },
+]
+keywords = [
+    "ai",
+    "llm",
+    "skills",
+    "memory-cards",
+    "package-manager",
+    "local-ai",
+    "mcp",
+    "blender",
+    "godot",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries",
+]
+dependencies = []
+
+[project.optional-dependencies]
+signing = ["cryptography>=41"]
+dev = ["pytest>=8", "jsonschema>=4", "cryptography>=41", "build>=1.2"]
+
+[project.scripts]
+skillpm = "skillpm.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]

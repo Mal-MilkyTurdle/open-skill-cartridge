@@ -1,0 +1,131 @@
+# Open Skill Cartridge (`skillpm`)
+
+> **`pip` for AI software skills — portable, cryptographically pinned Memory Cards that work across every local or cloud LLM with zero mandatory dependencies, zero central server, and zero weight drift.**
+
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-green.svg)](pyproject.toml)
+[![Spec: OSC v0.2](https://img.shields.io/badge/Spec-OSC%20v0.2-orange.svg)](spec/SPEC.md)
+
+---
+
+## Why Open Skill Cartridges?
+
+Every time a software tool ships a breaking API change (Blender 3.x → 4.5, Godot 3 → 4.6, internal SDKs), LLMs hallucinate stale flags and signatures. Fine-tuning bakes facts into one fragile model checkpoint; raw RAG slices tables and code blocks in half; cloud plugins lock your data to someone else's server.
+
+**Open Skill Cartridge (OSC v0.2)** cleanly separates four independently upgradeable layers:
+
+| Layer | Owner | Format | Upgrade Cadence |
+|---|---|---|---|
+| **Intelligence** | Model developer (you choose) | `Qwen4`, `Qwen3.5`, `Inkling`, `Mistral`, Claude, etc. | Swap models anytime |
+| **Software Expertise** | Software vendor / local compiler / active probe | **`.cartridge.zip`** (`cards/api_cards.jsonl`, model-agnostic) | `skillpm update` / `rollback` |
+| **Project Reproducibility** | Your team / repository | **`skills.lock.json`** committed to Git | `skillpm restore` |
+| **Personal Memory & Identity** | You (stays strictly local) | Private host store (`~/.osc-skills`) | Never leaves your machine |
+
+```mermaid
+flowchart LR
+    A["Repo / SDK (.py, .cs, .md)"] --> C["skillpm compile"]
+    B["Live App Sandbox"] --> P["skillpm probe"]
+    C --> Z[".cartridge.zip (OSC v0.2)"]
+    P --> Z
+    Z --> F["Local or Static HTTPS Feed<br/>(SHA-256 Pin / Ed25519 Sig)"]
+    F --> PM["skillpm install / update / rollback<br/>lock & restore"]
+    PM --> RT["skillpm.Runtime / OpenAI Adapter / MCP"]
+    RT --> M["Any Local or Cloud LLM"]
+```
+
+---
+
+## Proven Empirical Gains (Zero Fine-Tuning Required)
+
+On our sealed 216-call **Blender 4.5.2 `tris_convert_to_quads` Transfer & Counterfactual Opaque-Twin Benchmark** (`A` = no barrier card, `B` = handwritten card, `C` = **machine-probed Blender 4.5.2 card**; `X/Y` = renamed opaque switches `dax/kiv/zup` where prior memorization is impossible):
+
+| Model (`llama.cpp b13656`) | Bare (`A`) | Handwritten (`B`) | **Probed Card (`C`)** | `C vs A` Gain | Token Change (`C vs A`) | **Opaque Twins Both-OK (`X & Y`)** | Stale Reuse |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **Inkling 2 Mini** (`UD-Q3_K_XL`) | `10 / 48` | `47 / 48` | **`45 / 48`** | **`+35 / 0`** | `−463` med tok (`10/10` lower) | **`35 / 36` (`97.2%`)** | `0 / 36` |
+| **`Qwen4-35B-A3B`** (`Q4_K_M`, `effort=low`) | `24 / 48` | `43 / 48` | **`40 / 48`** | **`+19 / −3`** | **`−84.6%`** (`384 → 59` mean) | **`27 / 36` (`75.0%`)** | `0 / 36` |
+| **`Qwen3.5-4B`** (`UD-Q4_K_XL`, `2.71 GiB`) | `8 / 48` | `31 / 48` | **`41 / 48`** | **`+33 / 0`** (`+11/−1` vs `B`!) | `−44.9%` (`635 → 350` mean) | **`100%`** (`31/31` completed!) | `0 / 36` |
+
+See [docs/RESEARCH.md](docs/RESEARCH.md) for the full cross-architecture findings, negative results, and verification methodology.
+
+---
+
+## 60-Second Quickstart
+
+### 1. Install `skillpm` (Pure Python 3.11+ Stdlib — Zero Mandatory Dependencies)
+```bash
+pip install -e .
+# Optional Ed25519 publisher signing support:
+pip install -e ".[signing]"
+```
+
+### 2. Compile Any Local Repo or SDK Into a Verified Cartridge
+```bash
+# Walks Python (AST + argparse CLI flags), C# ([Signal]/[Export]/methods), and Markdown (tables kept 100% intact)
+skillpm compile ./my_sdk --out ./my-sdk-src --publisher acme --name my-sdk --release 1.0.0 --build-zip ./feed/my-sdk-1.0.0.cartridge.zip
+skillpm validate ./feed/my-sdk-1.0.0.cartridge.zip
+skillpm index ./feed --sequence 1
+```
+
+### 3. Install, Search, Update, Roll Back & Lock (`pip`-like Workflow)
+```bash
+# Approve a local folder OR a static HTTPS / GitHub-Release feed (SHA-256 pinned or Ed25519 signed)
+skillpm source add acme ./feed --sha256 <INDEX_SHA256>
+# Or HTTPS:
+# skillpm source add acme https://example.org/osc-feed --public acme.pem --fingerprint <KEY_FP>
+
+skillpm install acme/my-sdk@1.0.0
+skillpm search my-sdk "export_scene"
+skillpm verify --all
+skillpm update --dry-run
+skillpm rollback my-sdk
+
+# Check exact verified versions into Git
+skillpm lock --out skills.lock.json
+skillpm restore skills.lock.json
+```
+
+### 4. Let Local Software Document Itself (Optional Active Probe)
+```bash
+# Probes local Blender 4.x in disposable --factory-startup mode (4 discovery + 12 validation calls = 96/96 exact checks)
+skillpm probe blender-barriers --blender /path/to/blender --out ./probed-feed
+```
+
+### 5. Mount Verified Cards in Any Local LLM or Agent Runtime
+```python
+from skillpm import Runtime
+
+rt = Runtime.from_store()
+ctx = rt.prepare(
+    query="Use bmesh.ops.bevel and Emission Color in Blender 4.5",
+    packages=["blender-4-5"],
+    model_id="Qwen/Qwen4-35B-A3B",
+    output_contract="script_block",
+)
+print(ctx.system_block)  # Inject straight into any OpenAI-compat / llama.cpp / Ollama / Strata call!
+```
+
+Or expose installed skills directly to **Claude Desktop, Cursor, VS Code, or Antigravity** as a read-only zero-dependency stdio MCP server:
+```bash
+skillpm mcp
+```
+
+---
+
+## Included First-Party Reference Cartridges (Zero Weights, Apache-2.0)
+- [`cartridges/blender-4-5/`](cartridges/blender-4-5/) — **Blender `4.5.2 LTS` (`v1.2.0`, 9 cards):** Headless scene reset, Principled BSDF 4.x renamed sockets (`Emission Color`, `Coat Weight`, `Specular IOR Level`), `bmesh` manifold/UV/bevel enum rules (`SUPERELLIPSE`/`SHARP`), `inset_individual` kwargs, `tris_convert_to_quads` barrier rules, and glTF `.glb` export.
+- [`cartridges/godot-4-6/`](cartridges/godot-4-6/) — **Godot `4.6` C# (`v1.0.0`, 6 cards):** `CharacterBody3D` / `MoveAndSlide()`, `[Signal] EventHandler`, `Vector3` PascalCase & `Transform3D`, `[Export]` & `Godot.Collections`, `RayCast3D` / `PhysicsRayQueryParameters3D`, and `public partial class` rules.
+- [`cartridges/template/`](cartridges/template/) — Clean starter scaffold (also generated by `skillpm init`).
+
+---
+
+## Documentation & Specifications
+- **Specification:** [spec/SPEC.md](spec/SPEC.md) · [FORMAT.md](spec/FORMAT.md) · [CATALOG.md](spec/CATALOG.md) · [RUNTIME.md](spec/RUNTIME.md) · [SIGNING.md](spec/SIGNING.md)
+- **Guides:** [Vendor Publishing Guide](docs/VENDOR_GUIDE.md) · [Security & Threat Model](docs/SECURITY.md) · [Empirical Research Summary](docs/RESEARCH.md) · [Active Probers](src/skillpm/probers/README.md)
+
+## Running Tests
+```bash
+python -m unittest discover -s tests -v
+```
+
+## License
+Apache License, Version 2.0 — see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).

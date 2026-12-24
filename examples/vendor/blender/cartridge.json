@@ -1,0 +1,12 @@
+{
+  "spec_version": "0.2",
+  "publisher": "demo",
+  "name": "blender",
+  "version": "1.0.0",
+  "domain": "blender_bpy",
+  "sdk_target": "Blender 4.5.2 LTS (bpy / bmesh)",
+  "license": "Apache-2.0",
+  "capabilities": ["mesh_authoring", "export_gltf"],
+  "router_prototypes": ["Create a mesh in Blender and export it as a GLB."],
+  "x_notice": "Independent demonstration package for API lookup."
+}

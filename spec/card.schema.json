@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Open Skill Cartridge 0.2 packaged card",
+  "$defs": {
+    "text": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "strings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/text"
+      }
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/text"
+    },
+    "domain": {
+      "$ref": "#/$defs/text"
+    },
+    "kind": {
+      "$ref": "#/$defs/text"
+    },
+    "title": {
+      "$ref": "#/$defs/text"
+    },
+    "content": {
+      "$ref": "#/$defs/text"
+    },
+    "symbols": {
+      "$ref": "#/$defs/strings"
+    },
+    "source_file": {
+      "type": "string"
+    },
+    "tags": {
+      "$ref": "#/$defs/strings"
+    },
+    "line_start": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "line_end": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "sha256": {
+      "$ref": "#/$defs/digest"
+    }
+  },
+  "required": [
+    "content",
+    "domain",
+    "id",
+    "kind",
+    "sha256",
+    "title"
+  ],
+  "patternProperties": {
+    "^x_[a-zA-Z0-9_.-]+$": {}
+  },
+  "additionalProperties": false
+}
