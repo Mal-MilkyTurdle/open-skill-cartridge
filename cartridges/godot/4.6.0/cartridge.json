@@ -1,0 +1,22 @@
+{
+  "capabilities": [
+    "csharp_scripting",
+    "character_physics",
+    "signals_and_exports",
+    "spatial_raycasting",
+    "skeleton_modifiers",
+    "stencil_rendering"
+  ],
+  "domain": "godot_csharp",
+  "license": "Apache-2.0",
+  "name": "godot",
+  "publisher": "osc",
+  "router_prototypes": [
+    "Write a Godot 4 C# Node3D or CharacterBody3D script.",
+    "Define Godot 4 C# [Signal] EventHandler delegates, [Export] properties, RayCast3D, or 3D lighting."
+  ],
+  "sdk_target": "Godot 4.6 (.NET 8 / C#)",
+  "spec_version": "0.2",
+  "version": "4.6.0",
+  "x_notice": "Godot 4.6 C# cards (adds StencilMode & SkeletonModifier3D IK/SpringBone APIs)."
+}

@@ -1,0 +1,24 @@
+{
+  "capabilities": [
+    "mesh_authoring",
+    "bmesh_modeling",
+    "modifiers_and_bevels",
+    "shader_nodes",
+    "gltf_export",
+    "blender5_migration",
+    "python313_abi"
+  ],
+  "domain": "blender_bpy",
+  "license": "Apache-2.0",
+  "name": "blender",
+  "publisher": "osc",
+  "router_prototypes": [
+    "Write a Blender Python bpy or bmesh 3D modeling script.",
+    "Configure Blender Principled BSDF materials, modifiers, UVs, or glTF export.",
+    "Use bmesh.ops operators and bpy.ops.mesh flags accurately for the pinned Blender version."
+  ],
+  "sdk_target": "Blender 5.2 LTS (bpy / bmesh, Python 3.13)",
+  "spec_version": "0.2",
+  "version": "5.2.0",
+  "x_notice": "Blender 5.2 LTS API cards (5.0 rules + Python 3.13 ABI & 5.2 LTS stabilization)."
+}

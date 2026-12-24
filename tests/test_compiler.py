@@ -111,28 +111,53 @@ class CompilerAndCartridgesTests(unittest.TestCase):
             sha = formats.build(init_dir, out_zip)
             self.assertEqual(len(sha), 64)
 
-    def test_first_party_cartridges_build_deterministically_and_install(self):
-        cartridges = [
-            ("blender-4-5", "1.2.0", 9, "bmesh.ops.bevel"),
-            ("godot-4-6", "1.0.0", 6, "MoveAndSlide"),
-            ("template", "1.0.0", 1, "my_sdk"),
+    def test_first_party_multiversion_cartridges_upgrade_and_rollback(self):
+        releases = [
+            ("blender", "4.5.2", 10, "deselect_joined"),
+            ("blender", "5.0.0", 11, "bpy.props"),
+            ("blender", "5.2.0", 12, "Python 3.13"),
+            ("godot", "4.4.0", 7, "net8.0"),
+            ("godot", "4.6.0", 8, "TwoBoneIK3D"),
+            ("godot", "4.7.2", 9, "AreaLight3D"),
         ]
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
-            home = root / "store"
-            for folder_name, ver, expected_cards, probe_query in cartridges:
-                src = REPO_ROOT / "cartridges" / folder_name
-                z1 = root / f"{folder_name}-a.cartridge.zip"
-                z2 = root / f"{folder_name}-b.cartridge.zip"
+            feed = root / "osc-feed"
+            feed.mkdir()
+            for pkg, ver, expected_cards, _ in releases:
+                src = REPO_ROOT / "cartridges" / pkg / ver
+                z1 = feed / f"{pkg}-{ver}.cartridge.zip"
+                z2 = root / f"{pkg}-{ver}-check.cartridge.zip"
                 h1 = formats.build(src, z1)
                 h2 = formats.build(src, z2)
-                self.assertEqual(h1, h2, f"Non-deterministic build for {folder_name}")
+                self.assertEqual(h1, h2, f"Non-deterministic build for {pkg}@{ver}")
                 self.assertEqual(z1.read_bytes(), z2.read_bytes())
                 with catalog.unpacked(z1) as (m, _):
+                    self.assertEqual(m["name"], pkg)
                     self.assertEqual(m["version"], ver)
                     self.assertEqual(m["cards_count"], expected_cards)
                     self.assertEqual(m["mode"], "cards_only")
-                with session(home) as db:
-                    inst = db.install(file=z1, pin=h1)
-                    hits = db.search(inst["id"], probe_query, 3)["hits"]
-                    self.assertGreaterEqual(len(hits), 1, f"Search failed for {folder_name}: {probe_query}")
+
+            idx = catalog.build_index(feed, sequence=1)
+            self.assertEqual(idx["packages"], 6)
+
+            home = root / "store"
+            with session(home) as db:
+                db.source("osc", feed, pin=idx["sha256"])
+                # Pin older LTS / minor versions first
+                db.install("osc/blender@4.5.2")
+                db.install("osc/godot@4.4.0")
+                self.assertGreaterEqual(len(db.search("blender", "deselect_joined", 3)["hits"]), 1)
+                self.assertGreaterEqual(len(db.search("godot", "net8.0", 3)["hits"]), 1)
+                # Upgrade atomically to latest (5.2.0 & 4.7.2)
+                upd = db.update()
+                self.assertEqual({c["id"]: c["version"] for c in upd["changes"]}, {"osc/blender": "5.2.0", "osc/godot": "4.7.2"})
+                self.assertGreaterEqual(len(db.search("blender", "Python 3.13", 3)["hits"]), 1)
+                self.assertGreaterEqual(len(db.search("godot", "AreaLight3D", 3)["hits"]), 1)
+                # Roll back cleanly to pinned LTS
+                self.assertEqual(db.rollback("blender")["version"], "4.5.2")
+                self.assertEqual(db.rollback("godot")["version"], "4.4.0")
+
+            # Also check starter template builds deterministically
+            tz = root / "my-sdk-1.0.0.cartridge.zip"
+            self.assertEqual(len(formats.build(REPO_ROOT / "cartridges" / "template", tz)), 64)

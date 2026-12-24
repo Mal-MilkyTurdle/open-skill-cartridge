@@ -9,6 +9,7 @@ import unittest
 from skillpm import catalog
 from skillpm.probers.active_boolean import discover_and_certify, export_certified_rules_to_cartridge
 from skillpm.probers.blender_barriers import run_blender_barrier_probe
+from skillpm.probers.sensor_discovery import run_blender_sensor_discovery, select_sensor_blindly
 
 
 def _hidden_moths_oracle(x: int) -> list[bool]:
@@ -115,3 +116,32 @@ class ActiveProbersTests(unittest.TestCase):
             self.assertEqual(Path(r1["archive"]).read_bytes(), Path(r2["archive"]).read_bytes())
             # Receipt must be LF-only on Windows
             self.assertNotIn(b"\r\n", Path(r1["receipt"]).read_bytes())
+
+    def test_blind_sensor_selection_uses_only_empirical_contrast(self):
+        legacy = {"mergeable_off": False, "mergeable_on": False, "blocked_off": True, "blocked_on": True}
+        traces = {
+            "mergeable_off": {"polygons.opaque_a:any_false": False, "polygons.opaque_b:any_false": False, "edges.opaque_b:any_false": False},
+            "mergeable_on":  {"polygons.opaque_a:any_false": False, "polygons.opaque_b:any_false": True,  "edges.opaque_b:any_false": True},
+            "blocked_off":   {"polygons.opaque_a:any_false": True,  "polygons.opaque_b:any_false": False, "edges.opaque_b:any_false": False},
+            "blocked_on":    {"polygons.opaque_a:any_false": True,  "polygons.opaque_b:any_false": False, "edges.opaque_b:any_false": False},
+        }
+        sel = select_sensor_blindly(traces, legacy)
+        self.assertEqual(sel["selected_key"], "polygons.opaque_b:any_false")
+        self.assertTrue(sel["causal_interaction_detected"])
+
+    def test_live_blender_45_autonomous_sensor_discovery_if_installed(self):
+        blender_exe = os.environ.get("BLENDER_EXE") or (r"F:\Blender\blender.exe" if Path(r"F:\Blender\blender.exe").is_file() else "")
+        if not blender_exe:
+            self.skipTest("Local Blender binary not configured")
+        with tempfile.TemporaryDirectory() as td:
+            res = run_blender_sensor_discovery(blender_exe, Path(td) / "out")
+            self.assertTrue(res["ok"])
+            s = res["summary"]
+            self.assertIn("deselect_joined", s["unknown_flags"])
+            self.assertTrue(s["blindness"]["deselect_joined"]["observability_deficit"])
+            self.assertEqual(s["sensor_discovery"]["selected_key"], "polygons.select:any_false")
+            self.assertTrue(s["sensor_discovery"]["causal_interaction_detected"])
+            self.assertEqual(s["grid_size"], 4096)
+            self.assertEqual(s["methods"]["active"]["64"]["wrong_vectors"], 0)
+            self.assertEqual(s["methods"]["active"]["128"]["wrong_vectors"], 0)
+            self.assertNotIn(b"\r\n", Path(res["receipt"]).read_bytes())

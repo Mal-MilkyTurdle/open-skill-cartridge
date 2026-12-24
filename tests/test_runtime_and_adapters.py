@@ -52,8 +52,8 @@ def mock_openai_server(responder):
 class RuntimeAndAdaptersTests(unittest.TestCase):
     def _install_blender(self, root: Path) -> Path:
         home = root / "store"
-        zpath = root / "blender-4-5-1.2.0.cartridge.zip"
-        h = formats.build(REPO_ROOT / "cartridges" / "blender-4-5", zpath)
+        zpath = root / "blender-4.5.2.cartridge.zip"
+        h = formats.build(REPO_ROOT / "cartridges" / "blender" / "4.5.2", zpath)
         with session(home) as db:
             db.install(file=zpath, pin=h)
         return home
@@ -64,11 +64,11 @@ class RuntimeAndAdaptersTests(unittest.TestCase):
             rt = Runtime.from_store(home)
             ctx = rt.prepare(
                 query="bmesh.ops.bevel SUPERELLIPSE miter_outer",
-                packages=["blender-4-5"],
+                packages=["blender"],
                 model_id="Qwen/Qwen4-35B-A3B",
                 output_contract="script_block",
             )
-            self.assertEqual(ctx.packages, ("osc/blender-4-5",))
+            self.assertEqual(ctx.packages, ("osc/blender",))
             self.assertIsNone(ctx.active_reflex)
             self.assertGreaterEqual(len(ctx.cards), 1)
             self.assertIn("SUPERELLIPSE", ctx.system_block)
@@ -98,7 +98,7 @@ class RuntimeAndAdaptersTests(unittest.TestCase):
                     base_url=url,
                     model="Qwen/Qwen3-4B",
                     messages=[{"role": "user", "content": "Return tris_convert_to_quads flags."}],
-                    packages=["blender-4-5"],
+                    packages=["blender"],
                     output_contract="json_array",
                     recipe="bbb",
                     fallback_bare_on_violation=True,
@@ -124,7 +124,7 @@ class RuntimeAndAdaptersTests(unittest.TestCase):
             )
             self.assertFalse(skills_resp["result"]["isError"])
             skills_data = json.loads(skills_resp["result"]["content"][0]["text"])
-            self.assertEqual(skills_data["skills"][0]["id"], "osc/blender-4-5")
+            self.assertEqual(skills_data["skills"][0]["id"], "osc/blender")
 
             search_resp = mcp_server.handle_message(
                 home,
@@ -145,7 +145,7 @@ class RuntimeAndAdaptersTests(unittest.TestCase):
                     "jsonrpc": "2.0",
                     "id": 5,
                     "method": "tools/call",
-                    "params": {"name": "get_card", "arguments": {"package": "blender-4-5", "card_id": card_id}},
+                    "params": {"name": "get_card", "arguments": {"package": "blender", "card_id": card_id}},
                 },
             )
             card_data = json.loads(card_resp["result"]["content"][0]["text"])

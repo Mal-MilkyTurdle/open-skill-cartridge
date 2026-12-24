@@ -1,0 +1,20 @@
+{
+  "capabilities": [
+    "csharp_scripting",
+    "character_physics",
+    "signals_and_exports",
+    "spatial_raycasting"
+  ],
+  "domain": "godot_csharp",
+  "license": "Apache-2.0",
+  "name": "godot",
+  "publisher": "osc",
+  "router_prototypes": [
+    "Write a Godot 4 C# Node3D or CharacterBody3D script.",
+    "Define Godot 4 C# [Signal] EventHandler delegates, [Export] properties, RayCast3D, or 3D lighting."
+  ],
+  "sdk_target": "Godot 4.4 (.NET 8 / C#)",
+  "spec_version": "0.2",
+  "version": "4.4.0",
+  "x_notice": "Godot 4.4 C# cards (.NET 8, Jolt, typed dictionaries; symbols cross-checked against GodotSharp XML)."
+}

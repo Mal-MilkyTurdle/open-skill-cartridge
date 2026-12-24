@@ -121,6 +121,12 @@ def parser():
     pb.add_argument("--out",type=Path,required=True,help="output directory for certified archive & receipt")
     pb.add_argument("--publisher",default="local")
     pb.add_argument("--release",default="1.0.0")
+    ps = probes.add_parser("sensor-discovery",help="Detect unexplained Blender 4.5+ controls, invent a new RNA sensor, and certify all 4,096 states")
+    ps.add_argument("--blender",required=True,help="path to trusted local blender executable")
+    ps.add_argument("--out",type=Path,required=True,help="output directory for certified archive & receipt")
+    ps.add_argument("--publisher",default="local")
+    ps.add_argument("--release",default="1.0.0")
+    ps.add_argument("--seed",type=int,default=20260452)
     return p
 
 
@@ -162,6 +168,9 @@ def run(a):
         if a.probe_target=="blender-barriers":
             from .probers.blender_barriers import run_blender_barrier_probe
             return run_blender_barrier_probe(a.blender, a.out, publisher=a.publisher, version=a.release)
+        if a.probe_target=="sensor-discovery":
+            from .probers.sensor_discovery import run_blender_sensor_discovery
+            return run_blender_sensor_discovery(a.blender, a.out, publisher=a.publisher, version=a.release, seed=a.seed)
         raise ValueError(f"Unknown probe target: {a.probe_target}")
     if c=="mcp":
         from .adapters.mcp_server import serve_stdio
