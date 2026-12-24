@@ -1,0 +1,44 @@
+{
+  "depends_on": [
+    {
+      "card_id": "blender_tris_to_quads_barriers",
+      "invalidation": "invalidate_dependents_on_drift"
+    }
+  ],
+  "expected_invariants": [
+    {
+      "id": "island_scope_twin_separation",
+      "rule": "Per-island persistent-ID topology diff achieves 100% localization under swapped twin-square collisions and abstains on missing IDs."
+    },
+    {
+      "id": "attached_hide_proxy_separation",
+      "rule": "Pure topology counts (`faces:down`, `edges:down`) and endpoint face membership survive attached-bystander hide interference."
+    },
+    {
+      "id": "sperner_reversal_calibration",
+      "rule": "Post-focal 5-mask Sperner schedule resolves reversible second-writer channels cleanly and abstains on locked schedules."
+    }
+  ],
+  "known_blind_spots": [
+    {
+      "bits_lsb_first": [
+        0,
+        1,
+        2
+      ],
+      "first_working_mask": 1,
+      "match": 1,
+      "order_k": 3,
+      "true_witnesses": 32
+    }
+  ],
+  "notes": "Inert declarative probe spec for Blender 4.5.2 LTS. Run locally via `skillpm reprobe osc/blender --binary <blender>`.",
+  "parameters": {
+    "seed": 20260901
+  },
+  "runner_id": "blender.tris_to_quads.skeptic.v1",
+  "schema": "osc-probe-1",
+  "target_binary": "blender",
+  "tested_sdk_target": "Blender 4.5.2 LTS",
+  "timing_contract": "post_focal_verified"
+}

@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Open Skill Cartridge 0.3 declarative inert probe specification",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "osc-probe-1"
+    },
+    "runner_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{1,95}$"
+    },
+    "target_binary": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "tested_sdk_target": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "timing_contract": {
+      "enum": [
+        "post_focal_verified",
+        "static_snapshot_only",
+        "unverified"
+      ]
+    },
+    "parameters": {
+      "type": "object"
+    },
+    "expected_invariants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "rule": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "id",
+          "rule"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "depends_on": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "card_id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "package_id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "invalidation": {
+            "type": "string"
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "card_id"
+            ]
+          },
+          {
+            "required": [
+              "package_id"
+            ]
+          }
+        ]
+      }
+    },
+    "known_blind_spots": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "expected_invariants",
+    "runner_id",
+    "schema",
+    "target_binary",
+    "tested_sdk_target"
+  ],
+  "patternProperties": {
+    "^x_[a-zA-Z0-9_.-]+$": {}
+  },
+  "additionalProperties": false
+}

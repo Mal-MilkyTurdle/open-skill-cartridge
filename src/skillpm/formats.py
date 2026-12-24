@@ -1,6 +1,8 @@
-"""Offline Open Skill Cartridge 0.2 builder and 0.1/0.2 verifier.
+"""Offline Open Skill Cartridge 0.2/0.3 builder and 0.1/0.2/0.3 verifier.
 
 Adapted from Kung-Fu-01/kit/store.py. All cartridge members are inert data.
+OSC v0.3 adds optional inert declarative `probes/probe_spec.json` and
+`probes/falsification_receipt.json` payloads (zero executable code inside archives).
 """
 from __future__ import annotations
 
@@ -20,6 +22,10 @@ from pathlib import Path, PureWindowsPath
 
 CONTRACTS = ("any", "script_block", "json_array", "json_object", "boxed_math", "freeform")
 CARDS = "cards/api_cards.jsonl"
+PROBE_SPEC = "probes/probe_spec.json"
+FALSIFICATION_RECEIPT = "probes/falsification_receipt.json"
+TIMING_CONTRACTS = ("post_focal_verified", "static_snapshot_only", "unverified")
+FALSIFICATION_STATUSES = ("certified_bounded", "falsified", "abstained")
 MAX_FILES = 256
 MAX_BYTES = 512 << 20
 MAX_ARCHIVE = MAX_BYTES + (4 << 20)
@@ -28,12 +34,21 @@ MAX_CARDS = 100_000
 FORMAT_SUFFIX = {"bmind_158": ".bmind", "safetensors": ".safetensors"}
 
 _HEADER = {"spec_version", "publisher", "name", "version", "sdk_target", "domain", "license"}
-_OPTIONAL = {"capabilities", "router_prototypes", "reflex_entries", "created_at"}
+_OPTIONAL = {
+    "capabilities", "router_prototypes", "reflex_entries", "created_at",
+    "dependencies", "probe_spec_path", "probe_spec_sha256",
+    "falsification_receipt_path", "falsification_receipt_sha256",
+}
 _COMPUTED = {"cards_path", "cards_count", "cards_sha256", "mode", "needs_reflex"}
 _REFLEX = {"name", "base_model_id", "base_revision", "output_contract", "format", "path",
            "default_lora_scale", "rank", "gain_mode"}
 _CARD = {"id", "domain", "kind", "title", "content"}
 _META = {"symbols", "source_file", "line_start", "line_end", "tags"}
+_PROBE_REQ = {"schema", "runner_id", "target_binary", "tested_sdk_target", "expected_invariants"}
+_PROBE_OPT = {"timing_contract", "parameters", "depends_on", "known_blind_spots", "notes"}
+_FALSIF_REQ = {"schema", "runner_id", "status", "tested_sdk_target"}
+_FALSIF_OPT = {"build_hash", "os", "sperner_masks", "known_blind_spots",
+               "minimal_counterexamples", "recommended_boundary_rules", "elapsed_seconds"}
 
 
 def _require(ok, reason):
@@ -140,7 +155,7 @@ def _inventory(root):
                      f"Case collision or too many members: {rel}")
             names.add(rel.lower())
             if stat.S_ISDIR(meta.st_mode):
-                _require(rel in {"cards", "reflex"}, f"Undeclared directory: {rel}")
+                _require(rel in {"cards", "reflex", "probes"}, f"Undeclared directory: {rel}")
                 walk(p)
             else:
                 files.add(rel)
@@ -198,14 +213,72 @@ def _cards(path, m, output=None):
     return len(seen)
 
 
+def _validate_probe_spec(obj: dict) -> dict:
+    _fields(obj, _PROBE_REQ, _PROBE_OPT)
+    _require(obj.get("schema") == "osc-probe-1", "Expected probe_spec schema 'osc-probe-1'")
+    rid = obj.get("runner_id")
+    _require(isinstance(rid, str) and re.fullmatch(r"[a-z][a-z0-9_.-]{1,95}", rid),
+             f"Invalid probe runner_id: {rid!r}")
+    _require(_text(obj.get("target_binary")) and _text(obj.get("tested_sdk_target")),
+             "Missing target_binary or tested_sdk_target in probe_spec")
+    invs = obj.get("expected_invariants")
+    _require(isinstance(invs, list) and len(invs) >= 1, "expected_invariants must be a non-empty list")
+    for inv in invs:
+        _require(isinstance(inv, dict) and _text(inv.get("id")) and _text(inv.get("rule")),
+                 "Each expected_invariant requires non-empty id and rule")
+    if "timing_contract" in obj:
+        _require(obj["timing_contract"] in TIMING_CONTRACTS, "Invalid timing_contract")
+    if "parameters" in obj:
+        _require(isinstance(obj["parameters"], dict), "probe_spec parameters must be a JSON object")
+    if "depends_on" in obj:
+        deps = obj["depends_on"]
+        _require(isinstance(deps, list), "depends_on must be a list")
+        for dep in deps:
+            _require(isinstance(dep, dict) and (_text(dep.get("card_id")) or _text(dep.get("package_id"))),
+                     "Each depends_on entry requires card_id or package_id")
+    if "known_blind_spots" in obj:
+        bs = obj["known_blind_spots"]
+        _require(isinstance(bs, list) and all(isinstance(x, dict) for x in bs),
+                 "known_blind_spots must be a list of JSON objects")
+    if "notes" in obj:
+        _require(isinstance(obj["notes"], str), "notes must be a string")
+    return obj
+
+
+def _validate_falsification_receipt(obj: dict) -> dict:
+    _fields(obj, _FALSIF_REQ, _FALSIF_OPT)
+    _require(obj.get("schema") == "osc-falsification-1",
+             "Expected falsification_receipt schema 'osc-falsification-1'")
+    rid = obj.get("runner_id")
+    _require(isinstance(rid, str) and re.fullmatch(r"[a-z][a-z0-9_.-]{1,95}", rid),
+             f"Invalid falsification runner_id: {rid!r}")
+    _require(obj.get("status") in FALSIFICATION_STATUSES, "Invalid falsification status")
+    _require(_text(obj.get("tested_sdk_target")), "Missing tested_sdk_target")
+    return obj
+
+
 def _metadata(m, source=False):
-    legacy = m.get("spec_version") == "0.1"
-    _require(m.get("spec_version") == "0.2" or (legacy and not source),
-             "Expected spec_version 0.2 or packaged 0.1")
+    spec_ver = m.get("spec_version")
+    legacy = spec_ver == "0.1"
+    is_v03 = spec_ver == "0.3"
+    _require(spec_ver in ("0.2", "0.3") or (legacy and not source),
+             "Expected spec_version 0.2, 0.3, or packaged 0.1")
     if not legacy:
         _fields(m, _HEADER if source else _HEADER | _COMPUTED | {"reflex_entries"}, _OPTIONAL)
         _require(slug(m["publisher"]) != "legacy", "Reserved publisher: legacy")
         _require(_text(m["license"]), "License required")
+        if not is_v03:
+            for k in ("probe_spec_path", "probe_spec_sha256",
+                      "falsification_receipt_path", "falsification_receipt_sha256", "dependencies"):
+                _require(k not in m, f"Field {k} requires spec_version 0.3")
+        elif source:
+            for k in ("probe_spec_path", "probe_spec_sha256",
+                      "falsification_receipt_path", "falsification_receipt_sha256"):
+                _require(k not in m, f"Computed field {k} must not appear in source cartridge.json")
+        if "dependencies" in m:
+            deps = m["dependencies"]
+            _require(isinstance(deps, list) and all(isinstance(d, dict) and _text(d.get("id")) for d in deps),
+                     "Invalid dependencies list")
     slug(m.get("name"))
     version(m.get("version"))
     _require(_text(m.get("sdk_target")) and "/" not in _path(m.get("domain")),
@@ -272,6 +345,16 @@ def verify(root: Path) -> dict:
         p = checked(r["path"], r.get("sha256"))
         _require(type(r.get("size_bytes")) is int and 0 < p.stat().st_size == r["size_bytes"],
                  "Reflex size mismatch")
+    if m.get("spec_version") == "0.3":
+        if "probe_spec_path" in m or "probe_spec_sha256" in m:
+            _require(m.get("probe_spec_path") == PROBE_SPEC, "Unexpected probe_spec_path")
+            p_probe = checked(PROBE_SPEC, m.get("probe_spec_sha256"))
+            _validate_probe_spec(_json(p_probe.read_bytes()))
+        if "falsification_receipt_path" in m or "falsification_receipt_sha256" in m:
+            _require(m.get("falsification_receipt_path") == FALSIFICATION_RECEIPT,
+                     "Unexpected falsification_receipt_path")
+            p_rec = checked(FALSIFICATION_RECEIPT, m.get("falsification_receipt_sha256"))
+            _validate_falsification_receipt(_json(p_rec.read_bytes()))
     _require(not files, f"Undeclared payloads: {sorted(files)}")
     return m
 
@@ -313,7 +396,7 @@ def _unzip(src, dest):
                      "Unsupported ZIP member type, encryption or compression")
             p = dest / rel
             if e.is_dir():
-                _require(e.file_size == 0 and rel in ("cards", "reflex"), "Invalid directory")
+                _require(e.file_size == 0 and rel in ("cards", "reflex", "probes"), "Invalid directory")
                 with z.open(e) as directory:
                     _require(not directory.read(1), "Directory entry contains data")
                 p.mkdir(exist_ok=True)
@@ -398,6 +481,20 @@ def build(source: Path, dest: Path) -> str:
             (root / "reflex").mkdir(exist_ok=True)
             shutil.copyfile(source / rel, root / rel)
             entry.update(sha256=sha(root / rel), size_bytes=(root / rel).stat().st_size)
+        if m["spec_version"] == "0.3":
+            if PROBE_SPEC in files:
+                files.remove(PROBE_SPEC)
+                probe_obj = _validate_probe_spec(_json((source / PROBE_SPEC).read_bytes()))
+                (root / "probes").mkdir(exist_ok=True)
+                (root / PROBE_SPEC).write_bytes(_canon(probe_obj) + b"\n")
+                m.update(probe_spec_path=PROBE_SPEC, probe_spec_sha256=sha(root / PROBE_SPEC))
+            if FALSIFICATION_RECEIPT in files:
+                files.remove(FALSIFICATION_RECEIPT)
+                rec_obj = _validate_falsification_receipt(_json((source / FALSIFICATION_RECEIPT).read_bytes()))
+                (root / "probes").mkdir(exist_ok=True)
+                (root / FALSIFICATION_RECEIPT).write_bytes(_canon(rec_obj) + b"\n")
+                m.update(falsification_receipt_path=FALSIFICATION_RECEIPT,
+                         falsification_receipt_sha256=sha(root / FALSIFICATION_RECEIPT))
         _require(not files, f"Undeclared payloads: {sorted(files)}")
         m.update(cards_path=CARDS, cards_count=count, cards_sha256=sha(root / CARDS),
                  mode="cards_plus_reflex" if entries else "cards_only",

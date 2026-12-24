@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import tempfile
 
-from . import catalog as cat, formats as fmt, runtime
+from . import catalog as cat, formats as fmt, reprobe as reprobe_mod, runtime
 from .catalog import need
 
 MAX_STATE = 32 << 20
@@ -157,8 +157,38 @@ class Store:
         q,_ = self.resolve(name, self.active)
         return self._read(q, self.active[q])
 
+    def _local_verification(self, manifest_sha: str) -> dict | None:
+        vfile = self.home / "verifications" / f"{cat.digest(manifest_sha)}.json"
+        if not vfile.is_file():
+            return None
+        return cat.decode(cat.readfile(vfile, MAX_STATE))
+
+    def _save_verification(self, manifest_sha: str, receipt: dict) -> Path:
+        vdir = self.home / "verifications"
+        vdir.mkdir(mode=0o700, parents=True, exist_ok=True)
+        cat.plain(vdir)
+        dest = vdir / f"{cat.digest(manifest_sha)}.json"
+        data = cat.encoded(receipt)
+        fd, name = tempfile.mkstemp(dir=vdir, prefix=".ver-")
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(data)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(name, dest)
+        finally:
+            Path(name).unlink(missing_ok=True)
+        return dest
+
     def _describe(self, q, v):
-        return dict(id=q, version=v, active=self.active.get(q)==v, **self.releases[q][v])
+        row = dict(id=q, version=v, active=self.active.get(q)==v, **self.releases[q][v])
+        rec = self._local_verification(row["manifest_sha256"])
+        if rec is not None:
+            row["behavior"] = rec.get("behavior", "untested")
+            row["tested_sdk"] = rec.get("tested_sdk")
+            row["stale_dependents"] = rec.get("stale_dependents", [])
+            row["known_blind_spots"] = rec.get("known_blind_spots", [])
+        return row
 
     def listing(self, cached=False):
         if cached:
@@ -179,7 +209,18 @@ class Store:
             rows = [r for r in rows if r["id"]==q]
         for r in rows:
             self._read(r["id"],r["version"])
-        return dict(integrity="pass", behavior="untested", count=len(rows), packages=rows)
+        behaviors = {r.get("behavior", "untested") for r in rows}
+        if not rows or behaviors == {"untested"}:
+            agg_behavior = "untested"
+        elif "falsified" in behaviors:
+            agg_behavior = "falsified"
+        elif "drifted" in behaviors:
+            agg_behavior = "drifted"
+        elif behaviors == {"verified_local"}:
+            agg_behavior = "verified_local"
+        else:
+            agg_behavior = "mixed"
+        return dict(integrity="pass", behavior=agg_behavior, count=len(rows), packages=rows)
 
     def _record(self, q, ver, path, h, meta):
         versions = self.releases.setdefault(q,{})
@@ -337,13 +378,51 @@ class Store:
         self.active.update(targets)
         return dict(restored=sorted(targets),unrelated_unchanged=True)
 
+    def reprobe(self, name, *, binary=None, xml_path=None, rounds=1):
+        m, obj = self.current(name)
+        receipt = reprobe_mod.reprobe_directory(obj, m, binary=binary, xml_path=xml_path, rounds=rounds)
+        self._save_verification(obj.name, receipt)
+        return receipt
+
+    def falsify(self, name, *, binary=None, rounds=1, llm_url=None, llm_model="local"):
+        m, obj = self.current(name)
+        report = reprobe_mod.falsify_directory(
+            obj, m, binary=binary, rounds=rounds, llm_url=llm_url, llm_model=llm_model,
+        )
+        if report["behavior"] == "falsified":
+            existing = self._local_verification(obj.name) or {
+                "schema": "osc-local-verification-1",
+                "id": report["id"],
+                "version": report["version"],
+                "manifest_sha256": obj.name,
+            }
+            existing.update(
+                behavior="falsified",
+                reason="automated_skeptic_falsified",
+                known_blind_spots=report["skeptic_report"].get("known_blind_spots", []),
+            )
+            self._save_verification(obj.name, existing)
+        return report
+
     def plan(self, name, **kwargs):
         m,obj = self.current(name)
         result = runtime.plan(m,**kwargs)
+        rec = self._local_verification(obj.name)
+        behavior = rec.get("behavior", "untested") if rec else "untested"
+        stale = rec.get("stale_dependents", []) if rec else []
+        if behavior in ("drifted", "falsified") and result["use_reflex"]:
+            result = dict(
+                result,
+                primary_mode="cards_only",
+                use_reflex=False,
+                reflex=None,
+                reason="prior_drifted_or_falsified",
+                needs_rebake=True,
+            )
         selected = result["reflex"]
         return dict(**result, manifest_sha256=obj.name, cards_path=str(obj/fmt.CARDS),
                     reflex_path=str(obj/selected["path"]) if selected else None,
-                    sdk_target=m["sdk_target"], behavior="untested")
+                    sdk_target=m["sdk_target"], behavior=behavior, stale_dependents=stale)
 
     def search(self, name, query, limit):
         m,obj = self.current(name)

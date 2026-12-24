@@ -51,3 +51,21 @@ When Blender `4.5.2 LTS` introduced `deselect_joined` as a 6th visible boolean f
 | Random (`random`) | `2,010` | `840` | `504` (`0` / `504`) | `0 / 4,096` |
 
 At just **`64` active probes (`1.56%` of the state space)**, active curiosity certified both the original 5-barrier merge law AND the exact cross-sensor causal law (`polygons.select:any_false = flag deselect_joined AND merged`) with **`0 / 4,096` errors**.
+
+---
+
+## 5. Scope Localization, Causal Attribution & Optimal Falsification (`Kung Fu 07–09` + `Creativity 01`)
+
+Across `Kung Fu 07–09` on live Blender `4.5.2 LTS` (CPU-only, fresh cryptographic seeds, byte-identical repeat captures), we systematically exposed and engineered around four distinct failure modes where naive accuracy or consensus misleads:
+
+1. **Knowledge Reuse & Prior-Drift Invalidation (`KF07`):**
+   - Reusing an exact prior rule (`S0`) cut acquisition on live Blender `select_linked` (`256` states) down to `4–7` probes (`0/256` validation errors vs. `30`–`84` errors for independent child fitting on identical masks), and lowered paired coupled switchboard costs by median `−4.0` (`new_gate`) and `−6.0` (`reused_gate`).
+   - Negative controls (`unary`, `one_exception`, `parent_changed`, single-entry `parent_exception`) achieved **`100%` fail-closed blocking** (`0` false reuse credit, `24/24` stale priors invalidated) — preventing imperfect priors from silently corrupting dependent child rules (as caught in KF06 where reusing an imperfect 32-probe prior introduced `177` new child errors while masking them inside joint error).
+2. **Spatial Scope vs. Proxy Breakage (`KF07` & `KF07-Review`):**
+   - On swapped twin-square meshes (`24/24` global aggregate collisions, `204` held-out components), per-island persistent-ID diffing scored **`204/204` (`0` errors)** and abstained **`8/8`** on erased IDs, whereas `static_pool` failed `72/204` and `delta_pool` failed `102/204`.
+   - Injecting an attached-bystander `hide_set(True)` inside the observation window broke all `4` visibility/selection merge proxies (`c001, c053, c057, c148`) and all `4` island deselection proxies (`1/4` exact), while pure topology counts (`faces:down`, `edges:down`) and persistent face membership held **`4/4`**.
+3. **Second-Writer Reversals & Sperner-Optimal Calibration (`KF08`, `KF08-Review`, `KF09`):**
+   - Adding a reversible second writer on the *same* quad (`101` vs. `011` crossover) dropped the unordered bag-of-frames ceiling from `16/16` to **`8/16`** (`48/96` across 6 slot relabelings), while calibrated slot tracking held **`96/96` (`16/16`)**.
+   - Without any clean demonstrations (`KF09`), Sperner's theorem ($\binom{4}{2} = 6 < 8$) proves `5` post-focal masks are the worst-case minimum across all `148` normalized nonconstant up-to-2-input behaviors (`[63, 230, 248, 75, 149]`, `297` total probes, mean `2.01`), achieving **`16/16` correct, `0` wrong, `4` unknown** on live Blender `4.5.2 LTS` and **`3,552/3,552`** replay identifications per channel while cleanly disclosing the exact 3-bit blind spot (`32` witnesses).
+4. **Disjoint Escalation Beats Process-Only Diversity (`Creativity 01`):**
+   - Enumerating all `5,400` KF09 designs (`120` tied optimal cost-`297` schedules) proved that permuting the same 5 masks for maximum timing difference adds **`0` new 3-way/4-way coverage**, whereas adding a **strictly disjoint tied-optimal Round-2 schedule** (`[252, 87, 227, 45, 154]`) expands 3-way coverage **`252 → 350 / 392`** (`+98`) and 4-way coverage **`345 → 588 / 1,050`** (`+243`). Both are built directly into `skillpm.probers.sperner` and `skillpm falsify`.

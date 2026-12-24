@@ -1,10 +1,10 @@
 # Open Skill Cartridge (`skillpm`)
 
-> **`pip` for AI software skills — portable, cryptographically pinned Memory Cards that work across every local or cloud LLM with zero mandatory dependencies, zero central server, and zero weight drift.**
+> **`pip` for self-verifying AI software skills — portable, cryptographically pinned Memory Cards + inert declarative experiments that convert ephemeral cognitive work into reusable infrastructure across every local or cloud LLM.**
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-green.svg)](pyproject.toml)
-[![Spec: OSC v0.2](https://img.shields.io/badge/Spec-OSC%20v0.2-orange.svg)](spec/SPEC.md)
+[![Spec: OSC v0.3](https://img.shields.io/badge/Spec-OSC%20v0.3-orange.svg)](spec/SPEC.md)
 
 ---
 
@@ -84,14 +84,21 @@ skillpm lock --out skills.lock.json
 skillpm restore skills.lock.json
 ```
 
-### 4. Let Local Software Document Itself (Optional Active Probes)
+### 4. Share the Experiment — Local Re-Probing & Automated Skeptic (OSC v0.3)
 ```bash
-# Probes local Blender 4.x barrier semantics (4 discovery + 12 validation calls = 96/96 exact checks)
-skillpm probe blender-barriers --blender /path/to/blender --out ./probed-feed
+# Re-run a cartridge's inert declarative probe_spec.json against YOUR installed software binary
+# (dispatches only to locally audited runners — zero executable code from the archive!)
+skillpm reprobe osc/blender --binary /path/to/blender
+skillpm reprobe osc/godot --xml /path/to/GodotSharp.xml
 
-# Autonomous Sensor Discovery (detects Blender 4.5.2's unplanned `deselect_joined`, proves blindness
-# under face-count, scans generic RNA properties without name hints, invents `polygons.select:any_false`,
-# and certifies 0/4,096 errors at just 64 active probes!)
+# Run the Automated Skeptic (Sperner 5-mask schedules + Creativity-01 disjoint Round-2 escalation,
+# distractor islands, attached-bystander hide interference, second-writer reversals & blind-spot accounting)
+skillpm falsify osc/blender --binary /path/to/blender
+skillpm probe sperner-design --escalation
+skillpm probe powershell-quoting
+
+# Or probe a local app from scratch to emit a certified cartridge
+skillpm probe blender-barriers --blender /path/to/blender --out ./probed-feed
 skillpm probe sensor-discovery --blender /path/to/blender --out ./sensor-feed
 ```
 

@@ -16,7 +16,7 @@
     "Use bmesh.ops operators and bpy.ops.mesh flags accurately for the pinned Blender version."
   ],
   "sdk_target": "Blender 4.5.2 LTS (bpy / bmesh)",
-  "spec_version": "0.2",
+  "spec_version": "0.3",
   "version": "4.5.2",
-  "x_notice": "Live-probed against Blender 4.5.2 LTS (10 cards)."
+  "x_notice": "Live-probed against Blender 4.5.2 LTS (10 cards + inert declarative OSC v0.3 probe_spec.json)."
 }

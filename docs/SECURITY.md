@@ -16,8 +16,11 @@
    - Multi-package updates stage and verify every archive before activating any of them atomically under an exclusive store lock.
 4. **Reflex Isolation (`runtime.py`):**
    - Optional model-specific reflexes (`reflex/*.bmind` or `.safetensors`) stay disabled by default unless the host explicitly passes `allow_reflex=True` **and** exact `(base_model_id, base_revision, output_contract)` match.
-5. **Active Prober Isolation (`src/skillpm/probers/`):**
-   - Probers only target explicit, user-supplied local executables in `--factory-startup --disable-autoexec` disposable temp workspaces, and quarantine any rule with `>= 1` verification error or repeated-state drift. Never point a prober at untrusted binaries or live production scenes.
+5. **Inert Declarative Probes & Active Prober Isolation (OSC v0.3, `reprobe.py` & `src/skillpm/probers/`):**
+   - OSC v0.3 `probes/probe_spec.json` and `probes/falsification_receipt.json` are **strictly validated inert JSON** — archives containing `.py` scripts or executables inside `probes/` are rejected fail-closed at unpack/verify time.
+   - `skillpm reprobe` dispatches **only** to locally audited, allowlisted `runner_id` implementations (`TRUSTED_RUNNERS`); unknown runner IDs fail closed (`behavior: "abstained"`).
+   - If a local reprobe detects prior drift (`behavior: "drifted"`) or the Automated Skeptic falsifies a claim (`behavior: "falsified"`), `skillpm plan` automatically disables attached reflexes (`reason: "prior_drifted_or_falsified"`) and surfaces `stale_dependents` rather than propagating stale priors.
+   - Local probers only target explicit, user-supplied local executables in `--factory-startup --disable-autoexec` disposable temp workspaces, and quarantine any rule with `>= 1` verification error or repeated-state drift. Never point a prober at untrusted binaries or live production scenes.
 
 ## Non-Goals
-- `skillpm` verifies **cryptographic integrity and format conformance**, not semantic truth of third-party prose (`behavior: "untested"`). Hosts and users should only trust publishers they independently approve and evaluate behavioral gains on domain-specific test suites.
+- `skillpm verify` verifies **cryptographic integrity and format conformance** (`behavior: "untested"` by default); behavioral certification on your exact local binary requires running `skillpm reprobe` or `skillpm falsify`, which explicitly records any `known_blind_spots` alongside `behavior: "verified_local"`.

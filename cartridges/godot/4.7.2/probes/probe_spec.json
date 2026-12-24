@@ -1,0 +1,37 @@
+{
+  "depends_on": [
+    {
+      "card_id": "godot_47_area_lights_and_hdr2d",
+      "invalidation": "invalidate_dependents_on_drift"
+    }
+  ],
+  "expected_invariants": [
+    {
+      "id": "godot_472_csharp_xml_symbols",
+      "rule": "Installed GodotSharp.xml defines AreaLight3D, BaseMaterial3D.StencilMode, TwoBoneIK3D, SpringBoneSimulator3D, Viewport.UseHdr2D, CharacterBody3D.MoveAndSlide, and Godot.Collections.Dictionary`2."
+    }
+  ],
+  "known_blind_spots": [
+    {
+      "family": "runtime_physics_behavior",
+      "note": "XML signature verification confirms compile-time API availability, not runtime scene physics semantics."
+    }
+  ],
+  "notes": "Inert declarative XML verification spec for Godot 4.7.2 Mono. Run locally via `skillpm reprobe osc/godot --binary <godot_dir>` or `--xml <GodotSharp.xml>`.",
+  "parameters": {
+    "required_symbols": [
+      "Godot.AreaLight3D",
+      "Godot.BaseMaterial3D.StencilMode",
+      "Godot.TwoBoneIK3D",
+      "Godot.SpringBoneSimulator3D",
+      "Godot.Viewport.UseHdr2D",
+      "Godot.CharacterBody3D.MoveAndSlide",
+      "Godot.Collections.Dictionary`2"
+    ]
+  },
+  "runner_id": "godot.xml_api.verify.v1",
+  "schema": "osc-probe-1",
+  "target_binary": "godot",
+  "tested_sdk_target": "Godot 4.7.2-stable Mono",
+  "timing_contract": "static_snapshot_only"
+}

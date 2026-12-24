@@ -1,9 +1,9 @@
-"""Open Skill Cartridge (OSC v0.2) — local package manager, compiler, and runtime SDK."""
+"""Open Skill Cartridge (OSC v0.3) — local package manager, compiler, self-verifying probes, and runtime SDK."""
 from __future__ import annotations
 
-__version__ = "0.2.1"
+__version__ = "0.3.0"
 
-from . import catalog, compiler, formats, manager, runtime, signing
+from . import catalog, compiler, formats, manager, reprobe, runtime, signing
 from .adapters.openai_compat import PreparedContext, Runtime
 
 __all__ = [
@@ -14,6 +14,7 @@ __all__ = [
     "compiler",
     "formats",
     "manager",
+    "reprobe",
     "runtime",
     "signing",
 ]

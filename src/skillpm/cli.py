@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import sys
 
-from . import __version__, catalog, compiler, formats, runtime, signing
+from . import __version__, catalog, compiler, formats, reprobe as reprobe_mod, runtime, signing
 from .manager import session
 
 
@@ -114,8 +114,21 @@ def parser():
     q.add_argument("--recipe",help="json_array type string, e.g. bbb or si")
     cmd("lock","Export exact active versions and manifest pins").add_argument("--out",type=Path,required=True)
     cmd("restore","Reactivate retained releases listed in a local lock").add_argument("file",type=Path)
+    q = cmd("reprobe", "Re-run a cartridge's inert declarative probe_spec.json against your local binary")
+    q.add_argument("target", help="installed package name or path to .cartridge.zip / directory")
+    q.add_argument("--binary", help="path to trusted local binary (e.g. blender, powershell, godot dir)")
+    q.add_argument("--xml", dest="xml_path", help="optional path to local SDK XML doc (e.g. GodotSharp.xml)")
+    q.add_argument("--rounds", type=int, default=1, choices=(1, 2))
+    q.add_argument("--out", type=Path, help="optional path to write local verification receipt JSON")
+    q = cmd("falsify", "Run the Automated Skeptic against a cartridge to discover boundary counterexamples")
+    q.add_argument("target", help="installed package name or path to .cartridge.zip / directory")
+    q.add_argument("--binary", help="path to trusted local binary for live domain skepticism")
+    q.add_argument("--rounds", type=int, default=1, choices=(1, 2))
+    q.add_argument("--llm-url", help="optional local OpenAI-compatible base URL for zero-trust red-team proposals")
+    q.add_argument("--llm-model", default="local")
+    q.add_argument("--out", type=Path, help="optional path to write falsification report JSON")
     cmd("mcp","Run read-only stdio MCP server exposing installed verified skill cards")
-    probes = cmd("probe","Run an isolated active software probe to generate a certified OSC v0.2 cartridge").add_subparsers(dest="probe_target",required=True)
+    probes = cmd("probe","Run an isolated active software probe or Sperner/Skeptic check").add_subparsers(dest="probe_target",required=True)
     pb = probes.add_parser("blender-barriers",help="Probe local Blender 4.x tris_convert_to_quads barrier semantics")
     pb.add_argument("--blender",required=True,help="path to trusted local blender executable")
     pb.add_argument("--out",type=Path,required=True,help="output directory for certified archive & receipt")
@@ -127,6 +140,15 @@ def parser():
     ps.add_argument("--publisher",default="local")
     ps.add_argument("--release",default="1.0.0")
     ps.add_argument("--seed",type=int,default=20260452)
+    psp = probes.add_parser("sperner-design",help="Compute KF09 optimal 5-mask Sperner schedule + Creativity-01 disjoint Round-2 escalation")
+    psp.add_argument("--escalation",action="store_true",help="include disjoint tied-optimal Round-2 escalation schedule")
+    psk = probes.add_parser("skeptic-blender",help="Run all 3 Automated Skeptic adversarial batteries against live Blender")
+    psk.add_argument("--blender",required=True,help="path to trusted local blender executable")
+    psk.add_argument("--seed",type=int,default=20260901)
+    psk.add_argument("--out",type=Path,help="optional JSON output path")
+    pps = probes.add_parser("powershell-quoting",help="Run read-only Windows PowerShell argument-quoting boundary probe")
+    pps.add_argument("--powershell",help="optional path to powershell.exe or pwsh")
+    pps.add_argument("--out",type=Path,help="optional JSON output path")
     return p
 
 
@@ -171,7 +193,48 @@ def run(a):
         if a.probe_target=="sensor-discovery":
             from .probers.sensor_discovery import run_blender_sensor_discovery
             return run_blender_sensor_discovery(a.blender, a.out, publisher=a.publisher, version=a.release, seed=a.seed)
+        if a.probe_target=="sperner-design":
+            from .probers import sperner
+            return sperner.sperner_escalation_pair() if a.escalation else sperner.audit_design()
+        if a.probe_target=="skeptic-blender":
+            from .probers.skeptic import run_blender_skeptic
+            res = run_blender_skeptic(a.blender, seed=a.seed)
+            if a.out:
+                catalog.new_file(a.out, catalog.encoded(res))
+            return res
+        if a.probe_target=="powershell-quoting":
+            from .probers.powershell_probe import run_powershell_quoting_probe
+            res = run_powershell_quoting_probe(ps_exe=a.powershell)
+            if a.out:
+                catalog.new_file(a.out, catalog.encoded(res))
+            return res
         raise ValueError(f"Unknown probe target: {a.probe_target}")
+    if c=="reprobe":
+        cand = Path(a.target)
+        if cand.exists():
+            with catalog.unpacked(cand) as (m, root):
+                res = reprobe_mod.reprobe_directory(root, m, binary=a.binary, xml_path=a.xml_path, rounds=a.rounds)
+        else:
+            with session(a.home) as db:
+                res = db.reprobe(a.target, binary=a.binary, xml_path=a.xml_path, rounds=a.rounds)
+        if a.out:
+            catalog.new_file(a.out, catalog.encoded(res))
+        return res
+    if c=="falsify":
+        cand = Path(a.target)
+        if cand.exists():
+            with catalog.unpacked(cand) as (m, root):
+                res = reprobe_mod.falsify_directory(
+                    root, m, binary=a.binary, rounds=a.rounds, llm_url=a.llm_url, llm_model=a.llm_model,
+                )
+        else:
+            with session(a.home) as db:
+                res = db.falsify(
+                    a.target, binary=a.binary, rounds=a.rounds, llm_url=a.llm_url, llm_model=a.llm_model,
+                )
+        if a.out:
+            catalog.new_file(a.out, catalog.encoded(res))
+        return res
     if c=="mcp":
         from .adapters.mcp_server import serve_stdio
         return {"exit": serve_stdio(a.home)}

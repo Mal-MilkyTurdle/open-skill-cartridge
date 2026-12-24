@@ -1,0 +1,52 @@
+name: Build Release Catalog
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build deterministic first-party OSC cartridges and catalog index
+        env:
+          PYTHONPATH: src:.
+        run: |
+          python -B - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          from skillpm import catalog, formats
+
+          out = Path("dist_catalog")
+          out.mkdir(exist_ok=True)
+          for fam in ("blender", "godot"):
+              for ver_dir in sorted((Path("cartridges") / fam).iterdir()):
+                  if not ver_dir.is_dir():
+                      continue
+                  zip_path = out / f"{fam}-{ver_dir.name}.cartridge.zip"
+                  formats.build(ver_dir, zip_path)
+          idx = catalog.build_index(out, sequence=1)
+          sums = []
+          for p in sorted(out.iterdir()):
+              if p.is_file():
+                  h = hashlib.sha256(p.read_bytes()).hexdigest()
+                  sums.append(f"{h}  {p.name}\n")
+          (out / "SHA256SUMS.txt").write_bytes("".join(sums).encode("ascii"))
+          print("Built catalog packages:", len(idx["packages"]))
+          PY
+
+      - name: Upload catalog artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: osc-catalog
+          path: dist_catalog/*

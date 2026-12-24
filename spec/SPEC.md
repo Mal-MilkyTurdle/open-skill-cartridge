@@ -1,6 +1,6 @@
 # Open Skill Cartridge
 
-**Draft 0.2 · Local distribution profile · Reference client 0.2.0**
+**Draft 0.3 (0.2 backward-compatible) · Local & static HTTPS distribution profile · Reference client 0.3.0**
 
 A software publisher can ship versioned knowledge about an SDK, a set of optional learned adapters and a declaration of which outputs each adapter supports. A user can upgrade the application, change models, or roll the knowledge package back independently. Personal memories and project data stay with the host.
 
@@ -22,7 +22,7 @@ A software publisher can ship versioned knowledge about an SDK, a set of optiona
 2. [Local catalogs and locks](spec/CATALOG.md) define an optional distribution profile. A publisher can make an index on a local disk. Implementations can compare exact index digests or support [detached Ed25519 signatures](spec/SIGNING.md). Publisher identity is local to a user's approval, with no central directory or global ownership claim.
 3. [Host integration](spec/RUNTIME.md) describes the reference selection, retrieval and retry policy. A host can implement another policy. It must never treat a capability, card, prompt, claimed benchmark, signature or successful install as permission to load weights, call tools or run code. Explicit local approval and compatibility checks precede activation. A contract validator checks format. Semantic grading is separate.
 
-Draft 0.2 implementations reject unknown spec versions. The compatibility reader accepts the documented 0.1 subset for local imports. A publisher moving to 0.2 must rebuild with a new identity and review the declared reflex compatibility. A consumer can ignore inert extension data beginning with `x_`. It must reject unrecognized fields outside that extension rule in closed 0.2 records.
+Draft 0.3 implementations accept `spec_version` `"0.3"`, `"0.2"`, and the documented `"0.1"` local-import subset, rejecting unknown spec versions. Draft 0.3 adds optional inert declarative `probes/probe_spec.json` and `probes/falsification_receipt.json` payloads (validated against [probe_spec.schema.json](probe_spec.schema.json)) so recipients can re-run a cartridge's experiment locally against their own installed software using only allowlisted local runners (never executing code from an archive), track `depends_on` invalidation on prior drift, and record explicit `known_blind_spots`. A consumer can ignore inert extension data beginning with `x_`. It must reject unrecognized fields outside that extension rule in closed records.
 
 ### A vendor example
 
