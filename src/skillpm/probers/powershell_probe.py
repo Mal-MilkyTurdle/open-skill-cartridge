@@ -24,13 +24,17 @@ _ARGV_ECHO_SCRIPT = "import json, sys; print(json.dumps(sys.argv[1:]))\n"
 
 
 def _run_ps(ps_exe: str, command: str, timeout: int = 15) -> tuple[int, str, str]:
-    proc = subprocess.run(
-        [ps_exe, "-NoProfile", "-NonInteractive", "-Command", command],
-        capture_output=True,
-        text=True,
-        timeout=timeout,
-    )
-    return proc.returncode, proc.stdout.strip(), proc.stderr.strip()
+    try:
+        proc = subprocess.run(
+            [ps_exe, "-NoProfile", "-NonInteractive", "-Command", command],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
+        return proc.returncode, proc.stdout.strip(), proc.stderr.strip()
+    except subprocess.TimeoutExpired:
+        return 124, "", f"TimeoutExpired after {timeout}s"
 
 
 def run_powershell_quoting_probe(
@@ -60,7 +64,10 @@ def run_powershell_quoting_probe(
         ps_echo = "'" + str(echo_py).replace("'", "''") + "'"
 
         def invoke(arg_expr: str) -> dict[str, Any]:
-            cmd = f"$ErrorActionPreference='Stop'; & {ps_py} -B -S {ps_echo} {arg_expr}"
+            cmd = (
+                "$PSModuleAutoloadingPreference='None'; "
+                f"$ErrorActionPreference='Stop'; & {ps_py} -B -S {ps_echo} {arg_expr}"
+            )
             rc, out, err = _run_ps(str(ps_exe), cmd, timeout=timeout)
             parsed = None
             if rc == 0 and out:

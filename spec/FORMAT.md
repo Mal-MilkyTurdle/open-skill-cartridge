@@ -2,7 +2,7 @@
 
 A cartridge gives a host reference cards and, optionally, model-specific adapter weights called *reflexes*. The same cards can survive a base-model upgrade. A reflex is eligible only under the matching host policy in [RUNTIME.md](RUNTIME.md). Installation does not grant a cartridge the right to execute code, enable tools, edit user memory, or change the active model.
 
-This document defines the interoperable file profile. **Must** and **must not** indicate conformance requirements. [manifest.schema.json](manifest.schema.json) and [card.schema.json](card.schema.json) are structural checks for packaged 0.2 JSON. Use a file verifier as well for the digest, inventory, cross-field, path, Unicode and integer checks. The reference implementation is [formats.py](../skillpm/formats.py).
+This document defines the interoperable file profile. **Must** and **must not** indicate conformance requirements. [manifest.schema.json](manifest.schema.json) and [card.schema.json](card.schema.json) are structural checks for packaged 0.2 JSON. Use a file verifier as well for the digest, inventory, cross-field, path, Unicode and integer checks. The reference implementation is [formats.py](../src/skillpm/formats.py).
 
 ## 1. Make a cartridge
 

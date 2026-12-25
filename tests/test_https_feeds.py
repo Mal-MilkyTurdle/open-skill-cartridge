@@ -72,6 +72,25 @@ class StaticHttpFeedTests(unittest.TestCase):
             catalog.validate_feed_url("https://example.com/feed/"),
             "https://example.com/feed",
         )
+        # Hugging Face Hub & GitHub Releases shorthands
+        self.assertTrue(catalog.is_remote_url("hf://Mal-MilkyTurdle/open-skill-cartridges"))
+        self.assertTrue(catalog.is_remote_url("gh://Mal-MilkyTurdle/open-skill-cartridge@v0.3.0"))
+        self.assertEqual(
+            catalog.validate_feed_url("hf://Mal-MilkyTurdle/open-skill-cartridges"),
+            "https://huggingface.co/Mal-MilkyTurdle/open-skill-cartridges/resolve/main",
+        )
+        self.assertEqual(
+            catalog.validate_feed_url("hf://datasets/Mal-MilkyTurdle/osc-feed@v0.3.0/catalog"),
+            "https://huggingface.co/datasets/Mal-MilkyTurdle/osc-feed/resolve/v0.3.0/catalog",
+        )
+        self.assertEqual(
+            catalog.validate_feed_url("gh://Mal-MilkyTurdle/open-skill-cartridge@v0.3.0"),
+            "https://github.com/Mal-MilkyTurdle/open-skill-cartridge/releases/download/v0.3.0",
+        )
+        self.assertEqual(
+            catalog.validate_feed_url("gh://Mal-MilkyTurdle/open-skill-cartridge"),
+            "https://github.com/Mal-MilkyTurdle/open-skill-cartridge/releases/latest/download",
+        )
 
     def test_sha256_pinned_remote_install_update_rollback(self):
         with tempfile.TemporaryDirectory() as td:

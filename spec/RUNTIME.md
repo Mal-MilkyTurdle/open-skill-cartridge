@@ -4,7 +4,7 @@ This optional Python reference policy makes two decisions for a host. Which reso
 
 ## Run a complete offline example
 
-Run `python -B -S vendor_demo.py` from this kit. The [source](../vendor_demo.py) builds a two-card release and looks up an export symbol. Its mock generator returns a nested array first, then a flat array after a bare retry. The validator checks string and boolean types. This is a policy demonstration without live model inference.
+Run `python -B -S examples/vendor_demo.py` from this kit. The [source](../examples/vendor_demo.py) builds a two-card release and looks up an export symbol. Its mock generator returns a nested array first, then a flat array after a bare retry. The validator checks string and boolean types. This is a policy demonstration without live model inference.
 
 ## Select a package, then choose the response format
 

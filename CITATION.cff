@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use Open Skill Cartridge (OSC) or skillpm in your research or software, please cite this repository."
+type: software
+title: "Open Skill Cartridge (skillpm): Portable, Self-Verifying Memory Cards and Declarative Probes for Local and Sovereign AI"
+version: 0.3.0
+authors:
+  - given-names: "Malcolm"
+    family-names: "Tough"
+repository-code: "https://github.com/Mal-MilkyTurdle/open-skill-cartridge"
+license: Apache-2.0
+year: 2026
+keywords:
+  - open-skill-cartridge
+  - memory-cards
+  - skillpm
+  - local-llm
+  - mcp
+  - blender
+  - godot
+  - reproducible-ai
+abstract: >-
+  Open Skill Cartridge (OSC v0.3) and skillpm separate model-agnostic, SHA-256-pinned
+  software Memory Cards (api_cards.jsonl) and inert declarative re-verification probes
+  from optional model-bound adapter reflexes, providing pip-like installation, lockfiles,
+  Automated Skeptic falsification, and zero-dependency MCP serving across any local or cloud LLM.

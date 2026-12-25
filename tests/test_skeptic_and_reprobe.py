@@ -193,15 +193,21 @@ class SpernerAndSkepticTests(unittest.TestCase):
                 db.install(file=b_zip)
                 db.install(file=g_zip)
 
-                # Live Godot 4.7.2 XML reprobe if local GodotSharp.xml is present
-                godot_xml = Path(r"F:\Personal Repo\Godot_v4.7.2-stable_mono_win64\GodotSharp\Api\Debug\GodotSharp.xml")
+                # Live Godot 4.7.2 XML reprobe if local GodotSharp.xml is present via env or sibling install
+                env_godot_xml = os.environ.get("OSC_GODOT_XML")
+                godot_xml = (
+                    Path(env_godot_xml)
+                    if env_godot_xml
+                    else (ROOT.parent / "Godot_v4.7.2-stable_mono_win64" / "GodotSharp" / "Api" / "Debug" / "GodotSharp.xml")
+                )
                 if godot_xml.is_file():
                     g_rec = db.reprobe("godot", xml_path=str(godot_xml))
                     self.assertEqual(g_rec["behavior"], "verified_local")
                     self.assertEqual(g_rec["details"]["missing_symbols"], [])
 
-                # Live Blender 4.5.2 Skeptic reprobe if installed
-                blender = shutil.which("blender") or (r"F:\Blender\blender.exe" if Path(r"F:\Blender\blender.exe").is_file() else None)
+                # Live Blender 4.5.2 Skeptic reprobe if installed on PATH or via BLENDER_BIN
+                env_blender = os.environ.get("BLENDER_BIN")
+                blender = (env_blender if (env_blender and Path(env_blender).is_file()) else None) or shutil.which("blender")
                 if blender:
                     b_rec = db.reprobe("blender", binary=blender)
                     self.assertEqual(b_rec["behavior"], "verified_local")

@@ -18,9 +18,9 @@ A software publisher can ship versioned knowledge about an SDK, a set of optiona
 
 ## Conformance profiles
 
-1. [File format](spec/FORMAT.md) defines the core producer and consumer profile. A cards-only implementation can conform. It must still verify the inventory of every payload it accepts. Registered payload suffixes are transport labels. This draft does not standardize the BMIND codec or require a particular inference framework.
-2. [Local catalogs and locks](spec/CATALOG.md) define an optional distribution profile. A publisher can make an index on a local disk. Implementations can compare exact index digests or support [detached Ed25519 signatures](spec/SIGNING.md). Publisher identity is local to a user's approval, with no central directory or global ownership claim.
-3. [Host integration](spec/RUNTIME.md) describes the reference selection, retrieval and retry policy. A host can implement another policy. It must never treat a capability, card, prompt, claimed benchmark, signature or successful install as permission to load weights, call tools or run code. Explicit local approval and compatibility checks precede activation. A contract validator checks format. Semantic grading is separate.
+1. [File format](FORMAT.md) defines the core producer and consumer profile. A cards-only implementation can conform. It must still verify the inventory of every payload it accepts. Registered payload suffixes are transport labels. This draft does not standardize the BMIND codec or require a particular inference framework.
+2. [Local catalogs and locks](CATALOG.md) define an optional distribution profile. A publisher can make an index on a local disk. Implementations can compare exact index digests or support [detached Ed25519 signatures](SIGNING.md). Publisher identity is local to a user's approval, with no central directory or global ownership claim.
+3. [Host integration](RUNTIME.md) describes the reference selection, retrieval and retry policy. A host can implement another policy. It must never treat a capability, card, prompt, claimed benchmark, signature or successful install as permission to load weights, call tools or run code. Explicit local approval and compatibility checks precede activation. A contract validator checks format. Semantic grading is separate.
 
 Draft 0.3 implementations accept `spec_version` `"0.3"`, `"0.2"`, and the documented `"0.1"` local-import subset, rejecting unknown spec versions. Draft 0.3 adds optional inert declarative `probes/probe_spec.json` and `probes/falsification_receipt.json` payloads (validated against [probe_spec.schema.json](probe_spec.schema.json)) so recipients can re-run a cartridge's experiment locally against their own installed software using only allowlisted local runners (never executing code from an archive), track `depends_on` invalidation on prior drift, and record explicit `known_blind_spots`. A consumer can ignore inert extension data beginning with `x_`. It must reject unrecognized fields outside that extension rule in closed records.
 
@@ -36,9 +36,9 @@ Publishers may include a summary as inert metadata. Reviewers should archive beh
 
 ## Implementation material
 
-- [Vendor example](examples/vendor/blender/cartridge.json) and [built catalog](examples/release/index.json)
-- [Manifest](spec/manifest.schema.json), [card](spec/card.schema.json), [catalog](spec/index.schema.json) and [lock](spec/lock.schema.json) JSON Schemas
-- [Conformance checks](tests/) and [public signature vector](spec/signatures/vector.json)
-- [Reference CLI and publisher quickstart](README.md)
+- [Vendor example](../examples/vendor/blender/cartridge.json) and [built catalog](../examples/release/index.json)
+- [Manifest](manifest.schema.json), [card](card.schema.json), [catalog](index.schema.json) and [lock](lock.schema.json) JSON Schemas
+- [Conformance checks](../tests/) and [public signature vector](signatures/vector.json)
+- [Reference CLI and publisher quickstart](../README.md)
 
-This is an independent draft for discussion and testing. The new specification and reference implementation use the [Apache License 2.0](LICENSE) as a proposed default. See [NOTICE.md](NOTICE.md) for the demonstration materials.
+This is an independent draft for discussion and testing. The new specification and reference implementation use the [Apache License 2.0](../LICENSE) as a proposed default. See [NOTICE.md](../NOTICE.md) for the demonstration materials.

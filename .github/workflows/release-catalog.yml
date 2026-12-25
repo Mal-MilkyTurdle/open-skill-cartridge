@@ -20,7 +20,7 @@ jobs:
 
       - name: Build deterministic first-party OSC cartridges and catalog index
         env:
-          PYTHONPATH: src:.
+          PYTHONPATH: src
         run: |
           python -B - <<'PY'
           import hashlib, json

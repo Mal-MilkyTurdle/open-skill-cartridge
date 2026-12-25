@@ -11,7 +11,7 @@ license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
 authors = [
-    { name = "Malcolm & Open Skill Cartridge Contributors" },
+    { name = "Malcolm Tough" },
 ]
 keywords = [
     "ai",
@@ -36,6 +36,12 @@ classifiers = [
     "Topic :: Software Development :: Libraries",
 ]
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/Mal-MilkyTurdle/open-skill-cartridge"
+Repository = "https://github.com/Mal-MilkyTurdle/open-skill-cartridge"
+Specification = "https://github.com/Mal-MilkyTurdle/open-skill-cartridge/blob/main/spec/SPEC.md"
+Companion-BrainProject = "https://github.com/Mal-MilkyTurdle/latent-thought-branching"
 
 [project.optional-dependencies]
 signing = ["cryptography>=41"]

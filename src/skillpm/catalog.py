@@ -18,21 +18,64 @@ DEFAULT_HTTP_TIMEOUT = 30.0
 _LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
 
 
+_SLUG_SEG_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$")
+
+
 def is_remote_url(value) -> bool:
-    return isinstance(value, str) and value.startswith(("https://", "http://"))
+    return isinstance(value, str) and value.startswith(("https://", "http://", "hf://", "gh://"))
+
+
+def expand_feed_url(url: str) -> str:
+    """Expand `hf://[datasets/]<owner>/<repo>[@rev][/subpath]` and `gh://<owner>/<repo>[@tag]` shorthands."""
+    need(isinstance(url, str) and len(url) <= 2048, "Invalid feed URL")
+    raw = url.strip().rstrip("/")
+    if raw.startswith("hf://"):
+        body = raw[len("hf://") :].strip("/")
+        is_ds = False
+        if body.startswith("datasets/"):
+            is_ds = True
+            body = body[len("datasets/") :]
+        parts = body.split("/")
+        need(len(parts) >= 2, "Expected hf://<owner>/<repo>[@revision][/subpath]")
+        owner = parts[0]
+        repo_rev = parts[1]
+        sub_parts = parts[2:]
+        repo, rev = repo_rev.split("@", 1) if "@" in repo_rev else (repo_rev, "main")
+        for seg in (owner, repo, rev, *sub_parts):
+            need(bool(_SLUG_SEG_RE.match(seg)) and seg not in (".", ".."), f"Invalid hf:// segment {seg!r}")
+        prefix = "https://huggingface.co/datasets" if is_ds else "https://huggingface.co"
+        base = f"{prefix}/{owner}/{repo}/resolve/{rev}"
+        return f"{base}/{'/'.join(sub_parts)}" if sub_parts else base
+
+    if raw.startswith("gh://"):
+        body = raw[len("gh://") :].strip("/")
+        parts = body.split("/")
+        need(len(parts) == 2, "Expected gh://<owner>/<repo>[@tag]")
+        owner, repo_tag = parts[0], parts[1]
+        if "@" in repo_tag:
+            repo, tag = repo_tag.split("@", 1)
+            for seg in (owner, repo, tag):
+                need(bool(_SLUG_SEG_RE.match(seg)) and seg not in (".", ".."), f"Invalid gh:// segment {seg!r}")
+            return f"https://github.com/{owner}/{repo}/releases/download/{tag}"
+        for seg in (owner, repo_tag):
+            need(bool(_SLUG_SEG_RE.match(seg)) and seg not in (".", ".."), f"Invalid gh:// segment {seg!r}")
+        return f"https://github.com/{owner}/{repo_tag}/releases/latest/download"
+
+    return raw
 
 
 def validate_feed_url(url: str) -> str:
-    need(isinstance(url, str) and len(url) <= 2048, "Invalid feed URL")
-    parsed = urllib.parse.urlparse(url.strip())
+    expanded = expand_feed_url(url)
+    need(isinstance(expanded, str) and len(expanded) <= 2048, "Invalid feed URL")
+    parsed = urllib.parse.urlparse(expanded)
     need(parsed.scheme in ("https", "http") and bool(parsed.hostname),
-         "Feed URL must use https:// (or loopback http:// for local testing)")
+         "Feed URL must use https://, hf://, gh:// (or loopback http:// for local testing)")
     if parsed.scheme == "http":
         need(parsed.hostname.lower() in _LOOPBACK_HOSTS,
-             "Plain HTTP is only permitted for loopback testing; use https:// for remote feeds")
+             "Plain HTTP is only permitted for loopback testing; use https://, hf://, or gh:// for remote feeds")
     need(not parsed.username and not parsed.password and not parsed.fragment and not parsed.query,
          "Feed base URL must not contain credentials, queries, or fragments")
-    return url.strip().rstrip("/")
+    return expanded.rstrip("/")
 
 
 def fetch_remote_bytes(url: str, limit: int, *, timeout: float = DEFAULT_HTTP_TIMEOUT) -> bytes:
