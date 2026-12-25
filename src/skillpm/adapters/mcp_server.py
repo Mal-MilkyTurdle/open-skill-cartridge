@@ -1,4 +1,4 @@
-"""Zero-dependency, read-only stdio MCP server exposing installed OSC v0.2 skill cartridges.
+"""Zero-dependency, read-only stdio MCP server exposing installed OSC v0.3 (and v0.1/v0.2) skill cartridges.
 
 Speaks standard JSON-RPC 2.0 over newline-delimited stdin/stdout (`initialize`,
 `tools/list`, `tools/call`). Never executes bundled scripts, never mutates the store,

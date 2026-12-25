@@ -12,7 +12,7 @@
 
 Every time a software tool ships a breaking API change (Blender 3.x → 4.5, Godot 3 → 4.6, internal SDKs), LLMs hallucinate stale flags and signatures. Fine-tuning bakes facts into one fragile model checkpoint; raw RAG slices tables and code blocks in half; cloud plugins lock your data to someone else's server.
 
-**Open Skill Cartridge (OSC v0.2)** cleanly separates four independently upgradeable layers:
+**Open Skill Cartridge (OSC v0.3)** cleanly separates four independently upgradeable layers:
 
 | Layer | Owner | Format | Upgrade Cadence |
 |---|---|---|---|
@@ -25,7 +25,7 @@ Every time a software tool ships a breaking API change (Blender 3.x → 4.5, God
 flowchart LR
     A["Repo / SDK (.py, .cs, .md)"] --> C["skillpm compile"]
     B["Live App Sandbox"] --> P["skillpm probe"]
-    C --> Z[".cartridge.zip (OSC v0.2)"]
+    C --> Z[".cartridge.zip (OSC v0.3)"]
     P --> Z
     Z --> F["Local or Static HTTPS Feed<br/>(SHA-256 Pin / Ed25519 Sig)"]
     F --> PM["skillpm install / update / rollback<br/>lock & restore"]

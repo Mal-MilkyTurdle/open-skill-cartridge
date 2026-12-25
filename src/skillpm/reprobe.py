@@ -134,14 +134,26 @@ def _run_godot_xml_verify(params: dict[str, Any], *, binary: str | None, xml_pat
         for el in root.findall(".//member")
         if el.attrib.get("name")
     }
+    import re as _re
+
+    arity_re = _re.compile(r"`+\d+")
+    generic_re = _re.compile(r"<[^>]+>")
+    normalized_members: set[str] = set()
+    for m in member_names:
+        no_kind = m[2:] if len(m) > 2 and m[1] == ":" else m
+        no_sig = no_kind.split("(", 1)[0].strip()
+        if no_sig:
+            normalized_members.add(no_sig)
+            normalized_members.add(arity_re.sub("", no_sig))
+
     matched = []
     missing = []
     for sym in required_symbols:
-        # Match exact XML doc member prefix (T:Godot.AreaLight3D, P:Godot.BaseMaterial3D.StencilMode, M:...)
-        # or dotted suffix after "Godot."
-        hit = any(
-            m == sym or m.endswith("." + sym) or (":" + sym) in m or f".{sym}(" in m or f".{sym}`" in m
-            for m in member_names
+        sym_clean = generic_re.sub("", arity_re.sub("", str(sym).strip()))
+        # Match exact fully-qualified XML doc member or exact dot-delimited suffix (never prefix/substring!)
+        hit = bool(sym_clean) and (
+            sym_clean in normalized_members
+            or any(mc.endswith("." + sym_clean) for mc in normalized_members)
         )
         if hit:
             matched.append(sym)

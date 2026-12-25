@@ -22,7 +22,7 @@ def parser():
     def cmd(name, desc):
         return subs.add_parser(name, help=desc, description=desc)
 
-    q = cmd("init", "Scaffold a clean OSC v0.2 cartridge source directory")
+    q = cmd("init", "Scaffold a clean OSC v0.2/v0.3 cartridge source directory")
     q.add_argument("out", type=Path, help="new empty output directory")
     q.add_argument("--publisher", required=True)
     q.add_argument("--name", required=True)
@@ -31,7 +31,7 @@ def parser():
     q.add_argument("--domain")
     q.add_argument("--license", dest="license_name", default="Apache-2.0")
 
-    q = cmd("compile", "Auto-compile Python/C#/Markdown repo or SDK into OSC v0.2 memory cards")
+    q = cmd("compile", "Auto-compile Python/C#/Markdown repo or SDK into OSC v0.2/v0.3 memory cards")
     q.add_argument("src", type=Path, help="source repository or SDK directory")
     q.add_argument("--out", type=Path, required=True, help="new empty OSC source directory")
     q.add_argument("--publisher", required=True)
@@ -43,8 +43,8 @@ def parser():
     q.add_argument("--include-tests", action="store_true")
     q.add_argument("--build-zip", type=Path, help="also build deterministic .cartridge.zip archive")
 
-    for name, desc in [("build","Compile a 0.2 vendor source into a new ZIP"),
-                       ("pack","Package a verified 0.1 or 0.2 release directory")]:
+    for name, desc in [("build","Compile an OSC v0.2 or v0.3 vendor source into a new ZIP"),
+                       ("pack","Package a verified OSC v0.1, v0.2, or v0.3 release directory")]:
         q = cmd(name,desc)
         q.add_argument("src",type=Path)
         q.add_argument("--out",type=Path,required=True)

@@ -84,7 +84,7 @@ def fetch_remote_bytes(url: str, limit: int, *, timeout: float = DEFAULT_HTTP_TI
     if parsed.scheme == "http":
         need(parsed.hostname.lower() in _LOOPBACK_HOSTS, "Refusing non-loopback plain HTTP download")
     ctx = ssl.create_default_context() if parsed.scheme == "https" else None
-    req = urllib.request.Request(url, headers={"User-Agent": "osc-skillpm/0.2"})
+    req = urllib.request.Request(url, headers={"User-Agent": "osc-skillpm/0.3"})
     with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
         final_parsed = urllib.parse.urlparse(resp.geturl())
         if final_parsed.scheme == "http":
@@ -110,7 +110,7 @@ def download_remote_file(url: str, dest: Path, limit: int, *, timeout: float = D
     if parsed.scheme == "http":
         need(parsed.hostname.lower() in _LOOPBACK_HOSTS, "Refusing non-loopback plain HTTP download")
     ctx = ssl.create_default_context() if parsed.scheme == "https" else None
-    req = urllib.request.Request(url, headers={"User-Agent": "osc-skillpm/0.2"})
+    req = urllib.request.Request(url, headers={"User-Agent": "osc-skillpm/0.3"})
     total = 0
     with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp, dest.open("xb") as out:
         final_parsed = urllib.parse.urlparse(resp.geturl())

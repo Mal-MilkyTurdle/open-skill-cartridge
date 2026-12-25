@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "osc-skillpm"
-version = "0.3.1"
+version = "0.3.2"
 description = "Open Skill Cartridge (OSC v0.3) — pip-like package manager, symbol-aware memory card compiler, declarative self-verifying probes, Automated Skeptic falsifier, and MCP server for local and sovereign AI"
 readme = "README.md"
 license = "Apache-2.0"

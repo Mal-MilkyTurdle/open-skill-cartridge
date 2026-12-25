@@ -1,6 +1,6 @@
 # Active Software Probers (`probers/`)
 
-Optional, strictly isolated discovery tools that let local software participate in creating its own verified **Open Skill Cartridge (OSC v0.2)** — **zero LLM, zero internet, and zero human-authored manual required**.
+Optional, strictly isolated discovery tools that let local software participate in creating its own verified **Open Skill Cartridge (OSC v0.3)** — **zero LLM, zero internet, and zero human-authored manual required**.
 
 ## Safety & Quarantine Model
 

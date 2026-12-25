@@ -228,6 +228,52 @@ class SpernerAndSkepticTests(unittest.TestCase):
         self.assertEqual(res["primary"], [63, 230, 248, 75, 149])
         self.assertTrue(res["disjoint_masks"])
 
+    def test_godot_xml_verify_rejects_prefix_substrings_and_handles_generics(self):
+        with tempfile.TemporaryDirectory() as td:
+            xml_p = Path(td) / "GodotSharp.xml"
+            xml_p.write_text(
+                '<?xml version="1.0"?>\n'
+                "<doc>\n"
+                "  <assembly><name>GodotSharp</name></assembly>\n"
+                "  <members>\n"
+                '    <member name="T:Godot.AreaLight3DFoo" />\n'
+                '    <member name="P:Godot.BaseMaterial3D.StencilModeExtra" />\n'
+                '    <member name="M:Godot.CharacterBody3D.MoveAndSlide()" />\n'
+                '    <member name="T:Godot.Collections.Dictionary`2" />\n'
+                '    <member name="M:Godot.Collections.Dictionary`2.Clear" />\n'
+                "  </members>\n"
+                "</doc>\n",
+                encoding="utf-8",
+            )
+            # Prefix-only impostors (`AreaLight3DFoo`, `StencilModeExtra`) MUST fail closed as missing/drifted
+            drift_res = reprobe._run_godot_xml_verify(
+                {
+                    "required_symbols": [
+                        "Godot.AreaLight3D",
+                        "AreaLight3D",
+                        "BaseMaterial3D.StencilMode",
+                        "CharacterBody3D.MoveAndSlide",
+                        "Godot.Collections.Dictionary<TKey, TValue>",
+                        "Dictionary.Clear",
+                    ]
+                },
+                binary=None,
+                xml_path=str(xml_p),
+            )
+            self.assertEqual(drift_res["behavior"], "drifted")
+            self.assertEqual(
+                drift_res["details"]["missing_symbols"],
+                ["Godot.AreaLight3D", "AreaLight3D", "BaseMaterial3D.StencilMode"],
+            )
+            self.assertEqual(
+                drift_res["details"]["matched_symbols"],
+                [
+                    "CharacterBody3D.MoveAndSlide",
+                    "Godot.Collections.Dictionary<TKey, TValue>",
+                    "Dictionary.Clear",
+                ],
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
