@@ -1,6 +1,8 @@
 # Open Skill Cartridge (`skillpm`)
 
 > **`pip` for self-verifying AI software skills — portable, cryptographically pinned Memory Cards + inert declarative experiments that convert ephemeral cognitive work into reusable infrastructure across every local or cloud LLM.**
+>
+> ***Modify the behaviors, don't clog the context.***
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-green.svg)](pyproject.toml)
@@ -62,8 +64,8 @@ pip install -e ".[signing]"
 ```bash
 # Approve the official SHA-256-pinned Hugging Face Hub feed (or GitHub Release feed below)
 skillpm source add osc hf://datasets/ToughItOut/open-skill-cartridges --sha256 3ba64bcecff77b5860c4056cd21213c9f9175de9df6a0bfe40f56a2caaf8da98
-# Or from GitHub Releases (identical SHA-256-pinned v0.3.1 catalog):
-# skillpm source add osc gh://Mal-MilkyTurdle/open-skill-cartridge@v0.3.1 --sha256 3ba64bcecff77b5860c4056cd21213c9f9175de9df6a0bfe40f56a2caaf8da98
+# Or from GitHub Releases (identical SHA-256-pinned v0.3.2 catalog):
+# skillpm source add osc gh://Mal-MilkyTurdle/open-skill-cartridge@v0.3.2 --sha256 3ba64bcecff77b5860c4056cd21213c9f9175de9df6a0bfe40f56a2caaf8da98
 
 # Install Blender 4.5.2 LTS Memory Cards, search barrier rules, and verify cryptographic digests
 skillpm install osc/blender@4.5.2
@@ -148,9 +150,9 @@ Build all versions into one feed so `skillpm install osc/blender` grabs the late
 
 ## Companion Ecosystem — BrainProject (`2.14 MB` 1.58-Bit `.bmind` Reflexes & Local Studio v2)
 
-Open Skill Cartridges pair directly with [**BrainProject (`latent-thought-branching`)**](https://github.com/Mal-MilkyTurdle/latent-thought-branching):
-- **Model-Agnostic Memory Cards (`skillpm` / `.cartridge.zip`)** carry exact, version-pinned SDK facts (`api_cards.jsonl` + inert declarative `probe_spec.json`) across every base model upgrade with zero weight drift.
-- **Optional `2.14 MB` 1.58-Bit Ternary `.bmind` Reflexes & Continuous Effort Dial (`bmind` CLI)** provide `61.8×`-compressed model-specific execution discipline (`reflex/*.bmind` + `lora_scale α`) mounted automatically by **BrainProject Studio v2** (`brainproject-studio --cartridge ...`) whenever `(base_model_id, output_contract)` match.
+Open Skill Cartridges pair directly with [**BrainProject (`latent-thought-branching`)**](https://github.com/Mal-MilkyTurdle/latent-thought-branching) around one guiding principle — **modify the behaviors, don't clog the context**:
+- **Surgical, Model-Agnostic Memory Cards (`skillpm` / `.cartridge.zip`)** inject *only* the exact, version-pinned SDK boundary facts (`api_cards.jsonl` + inert declarative `probe_spec.json`) across every base model upgrade instead of dumping whole manuals into the context window.
+- **Optional `2.14 MB` 1.58-Bit Ternary `.bmind` Reflexes & Continuous Effort Dial (`bmind` CLI)** shift execution discipline and reasoning effort directly in weight space (`reflex/*.bmind` + `lora_scale α`, `0` prompt tokens spent), mounted automatically by **BrainProject Studio v2** (`brainproject-studio --cartridge ...`) whenever `(base_model_id, output_contract)` match.
 
 ---
 
