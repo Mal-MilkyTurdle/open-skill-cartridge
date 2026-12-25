@@ -58,32 +58,37 @@ pip install -e .
 pip install -e ".[signing]"
 ```
 
-### 2. Compile Any Local Repo or SDK Into a Verified Cartridge
+### 2. Experience It in 60 Seconds — Install, Search & Verify
+```bash
+# Approve the official SHA-256-pinned Hugging Face Hub feed (or GitHub Release feed below)
+skillpm source add osc hf://datasets/ToughItOut/open-skill-cartridges --sha256 3ba64bcecff77b5860c4056cd21213c9f9175de9df6a0bfe40f56a2caaf8da98
+# Or from GitHub Releases (identical SHA-256-pinned v0.3.1 catalog):
+# skillpm source add osc gh://Mal-MilkyTurdle/open-skill-cartridge@v0.3.1 --sha256 3ba64bcecff77b5860c4056cd21213c9f9175de9df6a0bfe40f56a2caaf8da98
+
+# Install Blender 4.5.2 LTS Memory Cards, search barrier rules, and verify cryptographic digests
+skillpm install osc/blender@4.5.2
+skillpm search blender "tris_convert_to_quads"
+skillpm verify --all
+
+# Preview or upgrade to Blender 5.2 LTS, roll back atomically, and lock exact digests into Git
+skillpm update --dry-run
+skillpm update blender
+skillpm rollback blender
+skillpm lock --out skills.lock.json
+skillpm restore skills.lock.json
+```
+
+### 3. Compile & Publish Your Own Repo or SDK
 ```bash
 # Walks Python (AST + argparse CLI flags), C# ([Signal]/[Export]/methods), and Markdown (tables kept 100% intact)
 skillpm compile ./my_sdk --out ./my-sdk-src --publisher acme --name my-sdk --release 1.0.0 --build-zip ./feed/my-sdk-1.0.0.cartridge.zip
 skillpm validate ./feed/my-sdk-1.0.0.cartridge.zip
 skillpm index ./feed --sequence 1
-```
 
-### 3. Install, Search, Update, Roll Back & Lock (`pip`-like Workflow)
-```bash
-# Approve a local folder, Hugging Face Hub repo (hf://), GitHub Release (gh://), or static HTTPS feed
-skillpm source add osc hf://datasets/ToughItOut/open-skill-cartridges --sha256 210efa5ebbea8037ac511d0ba3763da3cb88d9ca87801d6d5aed98cb11cefdc6
-# Or from GitHub Releases (identical SHA-256-pinned v0.3.0 catalog):
-# skillpm source add osc gh://Mal-MilkyTurdle/open-skill-cartridge@v0.3.0 --sha256 210efa5ebbea8037ac511d0ba3763da3cb88d9ca87801d6d5aed98cb11cefdc6
-# Or a local directory feed:
-# skillpm source add acme ./feed --sha256 <INDEX_SHA256>
-
+# Approve your local (or static HTTPS) feed using the index SHA-256 printed above, then install
+skillpm source add acme ./feed --sha256 <FEED_INDEX_SHA256>
 skillpm install acme/my-sdk@1.0.0
 skillpm search my-sdk "export_scene"
-skillpm verify --all
-skillpm update --dry-run
-skillpm rollback my-sdk
-
-# Check exact verified versions into Git
-skillpm lock --out skills.lock.json
-skillpm restore skills.lock.json
 ```
 
 ### 4. Share the Experiment — Local Re-Probing & Automated Skeptic (OSC v0.3)
